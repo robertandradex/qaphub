@@ -1,50 +1,46 @@
 import { useState } from "react";
 import { Navigation } from "@/components/landing/Navigation";
 import { Footer } from "@/components/landing/Footer";
-import { HeroSection } from "@/components/landing/HeroSection";
 import { LinksAccordionSection } from "@/components/landing/LinksAccordionSection";
-import { DeltaAzulSection } from "@/components/landing/DeltaAzulSection";
-import { InstallPrompt } from "@/components/landing/InstallPrompt";
-import DemoAnimation from "@/components/landing/DemoAnimation";
 import { FavoritesSection } from "@/components/landing/FavoritesSection";
 
 const Index = () => {
-  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const offset = 80; // Account for fixed navbar
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth"
-      });
-    }
-  };
+  // Mantém o estado para controlar os acordeões
+  const [openAccordion, setOpenAccordion] = useState<string | null>("operacional");
 
   const toggleAccordion = (id: string) => {
     setOpenAccordion(openAccordion === id ? null : id);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-slate-900 to-gray-900">
+    <div className="min-h-screen bg-gray-950 flex flex-col">
+      {/* Cabeçalho Fixo Minimalista */}
       <Navigation />
-      <InstallPrompt />
       
-      <main className="pt-16">
-        <HeroSection scrollToSection={scrollToSection} />
+      <main className="flex-grow pt-20 px-4 pb-8 max-w-lg mx-auto w-full animate-fade-in">
+        
+        {/* Título Discreto do Painel */}
+        <div className="mb-6 mt-2 pl-1">
+          <h1 className="text-xl font-bold text-white tracking-wide">
+            Painel Tático
+          </h1>
+          <p className="text-xs text-slate-400">Acesso rápido aos sistemas.</p>
+        </div>
+
+        {/* 1. Seção de Favoritos (Aparece automaticamente com o uso) */}
         <FavoritesSection />
-        <LinksAccordionSection 
-          openAccordion={openAccordion}
-          toggleAccordion={toggleAccordion}
-        />
-        <DemoAnimation />
-        <DeltaAzulSection />
+        
+        {/* 2. Listas de Links (Principal) */}
+        <div className="mt-4">
+          <LinksAccordionSection 
+            openAccordion={openAccordion}
+            toggleAccordion={toggleAccordion}
+          />
+        </div>
+
       </main>
 
+      {/* Rodapé Minimalista */}
       <Footer />
     </div>
   );
