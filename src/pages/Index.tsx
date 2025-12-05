@@ -5,42 +5,42 @@ import { LinksAccordionSection } from "@/components/landing/LinksAccordionSectio
 import { FavoritesSection } from "@/components/landing/FavoritesSection";
 
 const Index = () => {
-  // Mantém o estado para controlar os acordeões
-  const [openAccordion, setOpenAccordion] = useState<string | null>("operacional");
+  // CORREÇÃO: Iniciar como 'null' para tudo começar fechado
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
 
   const toggleAccordion = (id: string) => {
     setOpenAccordion(openAccordion === id ? null : id);
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col">
-      {/* Cabeçalho Fixo Minimalista */}
+    // NOVO ESTILO: Fundo ultra-dark com textura sutil
+    <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-[#050505] to-[#050505] pointer-events-none" />
+      
       <Navigation />
       
-      <main className="flex-grow pt-20 px-4 pb-8 max-w-lg mx-auto w-full animate-fade-in">
+      <main className="relative pt-24 px-4 pb-12 max-w-xl mx-auto w-full flex flex-col gap-6">
         
-        {/* Título Discreto do Painel */}
-        <div className="mb-6 mt-2 pl-1">
-          <h1 className="text-xl font-bold text-white tracking-wide">
+        {/* Cabeçalho Tático */}
+        <div className="flex flex-col items-center mb-4">
+          <div className="h-1 w-12 bg-cyan-500/50 rounded-full mb-4"></div>
+          <h1 className="text-2xl font-bold text-white tracking-widest uppercase glow-text">
             Painel Tático
           </h1>
-          <p className="text-xs text-slate-400">Acesso rápido aos sistemas.</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-500/60 font-mono mt-1">
+            Sistema Integrado v2.0
+          </p>
         </div>
 
-        {/* 1. Seção de Favoritos (Aparece automaticamente com o uso) */}
         <FavoritesSection />
         
-        {/* 2. Listas de Links (Principal) */}
-        <div className="mt-4">
-          <LinksAccordionSection 
-            openAccordion={openAccordion}
-            toggleAccordion={toggleAccordion}
-          />
-        </div>
+        <LinksAccordionSection 
+          openAccordion={openAccordion}
+          toggleAccordion={toggleAccordion}
+        />
 
       </main>
 
-      {/* Rodapé Minimalista */}
       <Footer />
     </div>
   );
