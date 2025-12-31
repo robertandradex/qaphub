@@ -11,11 +11,13 @@ import {
   isSameDay,
   addMonths,
   subMonths,
-  differenceInDays
+  differenceInDays,
+  isBefore,
+  parseISO
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-// 0 = Folga, 1 = Trabalho, 2 = Sobreaviso
+// 0 = Folga, 1 = Trabalho, 2 = Sobreaviso, null = Neutro (antes da data inicial)
 type ShiftStatus = 0 | 1 | 2;
 type ShiftPreset = '12x36' | '12x60' | '24x72' | '8x40' | 'adm' | null;
 type ConfigTab = 'rapida' | 'personalizar';
@@ -31,6 +33,8 @@ interface ShiftConfig {
   customCycle: CycleStep[];
   fixedOffDays: number[]; // 0=Dom, 1=Seg, ..., 6=Sab
   useCustomCycle: boolean;
+  hasFolgao: boolean;
+  folgaoInterval: number; // A cada X plantões
 }
 
 const defaultConfig: ShiftConfig = {
@@ -39,9 +43,11 @@ const defaultConfig: ShiftConfig = {
   customCycle: [],
   fixedOffDays: [],
   useCustomCycle: false,
+  hasFolgao: false,
+  folgaoInterval: 3,
 };
 
-const STORAGE_KEY = 'qap_shift_config_v2';
+const STORAGE_KEY = 'qap_shift_config_v3';
 
 // Generate cycle array from preset
 const getPresetCycle = (preset: ShiftPreset): ShiftStatus[] => {
@@ -69,11 +75,22 @@ const customCycleToArray = (steps: CycleStep[]): ShiftStatus[] => {
   return result;
 };
 
-// Get shift status for a given date
-const getShiftStatus = (date: Date, config: ShiftConfig): ShiftStatus => {
+// Get shift status for a given date with hierarchy:
+// 1. Date < StartDate? -> null (neutral)
+// 2. Fixed Off Day? -> 0 (folga)
+// 3. Folgão day? -> 0 (folga)
+// 4. Normal cycle calculation
+const getShiftStatus = (date: Date, config: ShiftConfig): ShiftStatus | null => {
+  const startDate = parseISO(config.startDate);
+  
+  // 1. Before start date -> neutral
+  if (isBefore(date, startDate)) {
+    return null;
+  }
+  
   const weekday = getDay(date); // 0=Dom, 6=Sab
   
-  // Priority: Fixed off days override everything
+  // 2. Fixed off days override everything
   if (config.fixedOffDays.includes(weekday)) {
     return 0; // Folga
   }
@@ -93,18 +110,31 @@ const getShiftStatus = (date: Date, config: ShiftConfig): ShiftStatus => {
 
   if (cycle.length === 0) return 0;
 
-  const startDate = new Date(config.startDate);
   const daysDiff = differenceInDays(date, startDate);
   
-  // Handle negative differences (dates before start)
-  const cycleIndex = ((daysDiff % cycle.length) + cycle.length) % cycle.length;
-  return cycle[cycleIndex];
-};
+  // Calculate cycle index
+  const cycleIndex = daysDiff % cycle.length;
+  const baseStatus = cycle[cycleIndex];
+  
+  // 3. Folgão logic - only applies if hasFolgao is enabled and this would be a work day
+  if (config.hasFolgao && config.folgaoInterval > 0 && baseStatus === 1) {
+    // Count how many work days have occurred from start date to this date (inclusive)
+    let workDayCount = 0;
+    
+    for (let d = 0; d <= daysDiff; d++) {
+      const checkIndex = d % cycle.length;
+      if (cycle[checkIndex] === 1) {
+        workDayCount++;
+      }
+    }
+    
+    // If this work day hits the folgão interval, it becomes a folga
+    if (workDayCount > 0 && workDayCount % (config.folgaoInterval + 1) === 0) {
+      return 0; // Folga (Folgão)
+    }
+  }
 
-const statusLabels: Record<ShiftStatus, string> = {
-  0: 'Folga',
-  1: 'Trabalho',
-  2: 'Sobreaviso'
+  return baseStatus;
 };
 
 const weekDayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -387,6 +417,40 @@ export const ShiftCalendarSection = () => {
                 </div>
               )}
 
+              {/* Folgão Configuration - UNIVERSAL (always visible when there's a cycle) */}
+              {(config.preset && config.preset !== 'adm') || (config.useCustomCycle && config.customCycle.length > 0) ? (
+                <div className="space-y-2 pt-2 border-t border-white/5">
+                  <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.hasFolgao}
+                        onChange={(e) => updateConfig({ hasFolgao: e.target.checked })}
+                        className="w-4 h-4 rounded bg-[#111] border-white/20 text-cyan-500 focus:ring-cyan-500/30"
+                      />
+                      <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
+                        Tem Folga Extra (Folgão)?
+                      </span>
+                    </label>
+                  </div>
+                  
+                  {config.hasFolgao && (
+                    <div className="flex items-center gap-2 pl-6">
+                      <span className="text-[10px] text-slate-500">A cada</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={30}
+                        value={config.folgaoInterval}
+                        onChange={(e) => updateConfig({ folgaoInterval: parseInt(e.target.value) || 3 })}
+                        className="w-14 h-8 px-2 bg-[#111] border border-white/10 rounded text-center text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
+                      />
+                      <span className="text-[10px] text-slate-500">plantões</span>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+
               {/* Fixed Off Days - Always visible */}
               <div className="space-y-2 pt-2 border-t border-white/5">
                 <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
@@ -463,6 +527,9 @@ export const ShiftCalendarSection = () => {
                   const status = getShiftStatus(day, config);
                   const isToday = isSameDay(day, new Date());
                   
+                  // Neutral style for dates before startDate
+                  const neutralStyle = 'bg-transparent text-slate-600';
+                  
                   const statusStyles: Record<ShiftStatus, string> = {
                     0: 'bg-emerald-600/20 text-emerald-400', // Folga
                     1: 'bg-rose-600/30 text-rose-300',       // Trabalho
@@ -475,7 +542,7 @@ export const ShiftCalendarSection = () => {
                       className={`
                         h-9 flex items-center justify-center rounded-lg
                         text-xs font-mono transition-colors
-                        ${statusStyles[status]}
+                        ${status === null ? neutralStyle : statusStyles[status]}
                         ${isToday ? 'ring-1 ring-white/40' : ''}
                       `}
                     >
