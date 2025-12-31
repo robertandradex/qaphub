@@ -3,6 +3,7 @@ import { Navigation } from "@/components/landing/Navigation";
 import { Footer } from "@/components/landing/Footer";
 import { LinksAccordionSection } from "@/components/landing/LinksAccordionSection";
 import { FavoritesSection } from "@/components/landing/FavoritesSection";
+import { ShiftCalendarSection } from "@/components/landing/ShiftCalendarSection";
 
 const Index = () => {
   // CORREÇÃO: Iniciar como 'null' para tudo começar fechado
@@ -38,6 +39,8 @@ const Index = () => {
           openAccordion={openAccordion}
           toggleAccordion={toggleAccordion}
         />
+
+        <ShiftCalendarSection />
 
       </main>
 
