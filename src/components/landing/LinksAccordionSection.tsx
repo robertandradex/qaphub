@@ -18,11 +18,28 @@ const trackClick = (linkName: string) => {
 
 const getLinkUrl = (link: SiteLink) => {
   if (typeof window === 'undefined' || !navigator) return link.url;
-  const isAndroid = /android/i.test(navigator.userAgent);
+  
+  const userAgent = navigator.userAgent;
+  const isAndroid = /android/i.test(userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+  
+  // Regra 1: Android com androidUrl
+  if (isAndroid && link.androidUrl) {
+    return link.androidUrl;
+  }
+  
+  // Regra 2: iOS com iosUrl
+  if (isIOS && link.iosUrl) {
+    return link.iosUrl;
+  }
+  
+  // Intent especial para Delta Azul no Android
   if (isAndroid && link.name.toUpperCase().includes("DELTA AZUL")) {
     const urlParts = link.url.replace('https://', '');
     return `intent://${urlParts}#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=${link.url};end`;
   }
+  
+  // Fallback: URL padrão
   return link.url;
 };
 
