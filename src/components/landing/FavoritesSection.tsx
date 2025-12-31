@@ -6,21 +6,13 @@ import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@
 const getLinkUrl = (link: SiteLink) => {
   if (typeof window === 'undefined' || !navigator) return link.url;
   
-  const userAgent = navigator.userAgent;
+  const userAgent = navigator.userAgent || (navigator as any).vendor || (window as any).opera;
   const isAndroid = /android/i.test(userAgent);
-  const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+  const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
   
-  // Regra 1: Android com androidUrl
-  if (isAndroid && link.androidUrl) {
-    return link.androidUrl;
-  }
+  if (isAndroid && link.androidUrl) return link.androidUrl;
+  if (isIOS && link.iosUrl) return link.iosUrl;
   
-  // Regra 2: iOS com iosUrl
-  if (isIOS && link.iosUrl) {
-    return link.iosUrl;
-  }
-  
-  // Fallback: URL padrão
   return link.url;
 };
 
