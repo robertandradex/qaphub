@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Calendar } from 'lucide-react';
+import { ChevronDown, Calendar, Plus, Trash2, Settings } from 'lucide-react';
 import { 
   startOfMonth, 
   endOfMonth, 
@@ -15,88 +15,105 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-type ShiftPreset = '12x36' | '24x72' | '8x40' | 'adm' | null;
+// 0 = Folga, 1 = Trabalho, 2 = Sobreaviso
+type ShiftStatus = 0 | 1 | 2;
+type ShiftPreset = '12x36' | '12x60' | '24x72' | '8x40' | 'adm' | null;
+type ConfigTab = 'rapida' | 'personalizar';
+
+interface CycleStep {
+  days: number;
+  status: ShiftStatus;
+}
 
 interface ShiftConfig {
   preset: ShiftPreset;
   startDate: string;
-  hasFolgaExtra: boolean;
-  folgaEveryN: number;
+  customCycle: CycleStep[];
+  fixedOffDays: number[]; // 0=Dom, 1=Seg, ..., 6=Sab
+  useCustomCycle: boolean;
 }
 
 const defaultConfig: ShiftConfig = {
   preset: null,
   startDate: format(new Date(), 'yyyy-MM-dd'),
-  hasFolgaExtra: false,
-  folgaEveryN: 3,
+  customCycle: [],
+  fixedOffDays: [],
+  useCustomCycle: false,
 };
 
-const STORAGE_KEY = 'qap_shift_config';
+const STORAGE_KEY = 'qap_shift_config_v2';
 
-// Generate cycle pattern based on preset and folga extra
-const generateCyclePattern = (preset: ShiftPreset, hasFolgaExtra: boolean, folgaEveryN: number): number[] => {
-  if (!preset) return [];
-
-  if (preset === 'adm') {
-    // ADM is handled separately by weekday
-    return [];
+// Generate cycle array from preset
+const getPresetCycle = (preset: ShiftPreset): ShiftStatus[] => {
+  switch (preset) {
+    case '12x36':
+    case '8x40':
+      return [1, 0]; // 1 trabalho, 1 folga
+    case '12x60':
+      return [1, 0, 0]; // 1 trabalho, 2 folgas
+    case '24x72':
+      return [1, 0, 0, 0]; // 1 trabalho, 3 folgas
+    default:
+      return [];
   }
-
-  let baseCycle: number[] = [];
-  
-  if (preset === '12x36' || preset === '8x40') {
-    // 1 work, 1 off
-    baseCycle = [1, 0];
-  } else if (preset === '24x72') {
-    // 1 work, 3 off
-    baseCycle = [1, 0, 0, 0];
-  }
-
-  if (!hasFolgaExtra || folgaEveryN < 2) {
-    return baseCycle;
-  }
-
-  // With "Folga Extra": repeat base cycle N times, then add extra off days
-  const fullCycle: number[] = [];
-  for (let i = 0; i < folgaEveryN; i++) {
-    fullCycle.push(...baseCycle);
-  }
-  // Add extra off day(s) - skip one work cycle
-  fullCycle.push(0, 0);
-  
-  return fullCycle;
 };
 
-// Check if a given date is a work day
-const isWorkDay = (date: Date, config: ShiftConfig): boolean => {
-  if (!config.preset) return false;
+// Convert custom cycle steps to flat array
+const customCycleToArray = (steps: CycleStep[]): ShiftStatus[] => {
+  const result: ShiftStatus[] = [];
+  steps.forEach(step => {
+    for (let i = 0; i < step.days; i++) {
+      result.push(step.status);
+    }
+  });
+  return result;
+};
 
-  if (config.preset === 'adm') {
-    const weekday = getDay(date);
-    // 0 = Sunday, 6 = Saturday
-    return weekday >= 1 && weekday <= 5;
+// Get shift status for a given date
+const getShiftStatus = (date: Date, config: ShiftConfig): ShiftStatus => {
+  const weekday = getDay(date); // 0=Dom, 6=Sab
+  
+  // Priority: Fixed off days override everything
+  if (config.fixedOffDays.includes(weekday)) {
+    return 0; // Folga
   }
+
+  // ADM preset: Mon-Fri work, Sat-Sun off
+  if (config.preset === 'adm' && !config.useCustomCycle) {
+    return weekday >= 1 && weekday <= 5 ? 1 : 0;
+  }
+
+  // Get the cycle array
+  let cycle: ShiftStatus[] = [];
+  if (config.useCustomCycle && config.customCycle.length > 0) {
+    cycle = customCycleToArray(config.customCycle);
+  } else if (config.preset) {
+    cycle = getPresetCycle(config.preset);
+  }
+
+  if (cycle.length === 0) return 0;
 
   const startDate = new Date(config.startDate);
   const daysDiff = differenceInDays(date, startDate);
   
-  if (daysDiff < 0) {
-    // Date is before start date, calculate backwards
-    const cycle = generateCyclePattern(config.preset, config.hasFolgaExtra, config.folgaEveryN);
-    if (cycle.length === 0) return false;
-    const cycleIndex = ((daysDiff % cycle.length) + cycle.length) % cycle.length;
-    return cycle[cycleIndex] === 1;
-  }
-
-  const cycle = generateCyclePattern(config.preset, config.hasFolgaExtra, config.folgaEveryN);
-  if (cycle.length === 0) return false;
-  
-  const cycleIndex = daysDiff % cycle.length;
-  return cycle[cycleIndex] === 1;
+  // Handle negative differences (dates before start)
+  const cycleIndex = ((daysDiff % cycle.length) + cycle.length) % cycle.length;
+  return cycle[cycleIndex];
 };
+
+const statusLabels: Record<ShiftStatus, string> = {
+  0: 'Folga',
+  1: 'Trabalho',
+  2: 'Sobreaviso'
+};
+
+const weekDayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const weekDayShort = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 export const ShiftCalendarSection = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+  const [configTab, setConfigTab] = useState<ConfigTab>('rapida');
   const [config, setConfig] = useState<ShiftConfig>(defaultConfig);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
@@ -105,7 +122,8 @@ export const ShiftCalendarSection = () => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        setConfig(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setConfig({ ...defaultConfig, ...parsed });
       }
     } catch (e) {
       console.error('Failed to load shift config:', e);
@@ -125,24 +143,57 @@ export const ShiftCalendarSection = () => {
     setConfig(prev => ({ ...prev, ...updates }));
   };
 
-  // Generate calendar days for current month
+  // Calendar days for current month
   const calendarDays = useMemo(() => {
     const start = startOfMonth(currentMonth);
     const end = endOfMonth(currentMonth);
     return eachDayOfInterval({ start, end });
   }, [currentMonth]);
 
-  // Get the starting weekday (0-6) of the month
   const startingWeekday = getDay(startOfMonth(currentMonth));
 
   const presets: { id: ShiftPreset; label: string }[] = [
     { id: '12x36', label: '12x36' },
+    { id: '12x60', label: '12x60' },
     { id: '24x72', label: '24x72' },
     { id: '8x40', label: '8x40' },
     { id: 'adm', label: 'ADM' },
   ];
 
-  const weekDays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  const handlePresetSelect = (preset: ShiftPreset) => {
+    updateConfig({ 
+      preset, 
+      useCustomCycle: false,
+      customCycle: []
+    });
+  };
+
+  const addCycleStep = () => {
+    updateConfig({
+      customCycle: [...config.customCycle, { days: 1, status: 1 }]
+    });
+  };
+
+  const updateCycleStep = (index: number, updates: Partial<CycleStep>) => {
+    const newCycle = [...config.customCycle];
+    newCycle[index] = { ...newCycle[index], ...updates };
+    updateConfig({ customCycle: newCycle, useCustomCycle: true, preset: null });
+  };
+
+  const removeCycleStep = (index: number) => {
+    const newCycle = config.customCycle.filter((_, i) => i !== index);
+    updateConfig({ customCycle: newCycle });
+  };
+
+  const toggleFixedOffDay = (day: number) => {
+    const current = config.fixedOffDays;
+    const newDays = current.includes(day)
+      ? current.filter(d => d !== day)
+      : [...current, day];
+    updateConfig({ fixedOffDays: newDays });
+  };
+
+  const hasConfig = config.preset || (config.useCustomCycle && config.customCycle.length > 0);
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
@@ -172,80 +223,201 @@ export const ShiftCalendarSection = () => {
       <CollapsibleContent className="pt-3 animate-accordion-down">
         <div className="bg-[#0a0a0a] border border-white/5 rounded-2xl p-4 space-y-4">
           
-          {/* Presets */}
-          <div className="space-y-2">
+          {/* Config Toggle */}
+          <div className="flex items-center justify-between">
             <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
-              Tipo de Escala
+              {hasConfig ? (config.useCustomCycle ? 'Ciclo Personalizado' : config.preset?.toUpperCase()) : 'Configurar Escala'}
             </span>
-            <div className="grid grid-cols-4 gap-2">
-              {presets.map((preset) => (
-                <Button
-                  key={preset.id}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => updateConfig({ preset: preset.id })}
-                  className={`
-                    h-9 text-xs font-bold tracking-wide
-                    border transition-all
-                    ${config.preset === preset.id 
-                      ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300' 
-                      : 'bg-[#111] border-white/5 text-slate-400 hover:text-white hover:border-white/20'
-                    }
-                  `}
-                >
-                  {preset.label}
-                </Button>
-              ))}
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowConfig(!showConfig)}
+              className="h-7 px-2 text-slate-400 hover:text-white"
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </Button>
           </div>
 
-          {/* Start Date */}
-          {config.preset && config.preset !== 'adm' && (
-            <div className="space-y-2">
-              <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
-                Primeiro dia de Trabalho
-              </span>
-              <input
-                type="date"
-                value={config.startDate}
-                onChange={(e) => updateConfig({ startDate: e.target.value })}
-                className="w-full h-10 px-3 bg-[#111] border border-white/10 rounded-lg text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
-              />
-            </div>
-          )}
-
-          {/* Folga Extra Option - Only for 12x36 and 24x72 */}
-          {(config.preset === '12x36' || config.preset === '8x40') && (
-            <div className="space-y-3 p-3 bg-[#080808] rounded-xl border border-white/5">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.hasFolgaExtra}
-                  onChange={(e) => updateConfig({ hasFolgaExtra: e.target.checked })}
-                  className="w-4 h-4 rounded border-white/20 bg-[#111] accent-cyan-500"
-                />
-                <span className="text-xs text-slate-300">Tem Folga Extra (Folgão)?</span>
-              </label>
+          {/* Configuration Panel */}
+          {showConfig && (
+            <div className="space-y-4 p-3 bg-[#080808] rounded-xl border border-white/5">
               
-              {config.hasFolgaExtra && (
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-500">A cada</span>
-                  <input
-                    type="number"
-                    min={2}
-                    max={10}
-                    value={config.folgaEveryN}
-                    onChange={(e) => updateConfig({ folgaEveryN: parseInt(e.target.value) || 3 })}
-                    className="w-14 h-8 px-2 bg-[#111] border border-white/10 rounded text-center text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
-                  />
-                  <span className="text-[10px] text-slate-500">plantões</span>
+              {/* Tabs */}
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConfigTab('rapida')}
+                  className={`flex-1 h-8 text-xs font-bold ${
+                    configTab === 'rapida' 
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' 
+                      : 'bg-[#111] text-slate-400 border border-white/5'
+                  }`}
+                >
+                  Rápida
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConfigTab('personalizar')}
+                  className={`flex-1 h-8 text-xs font-bold ${
+                    configTab === 'personalizar' 
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' 
+                      : 'bg-[#111] text-slate-400 border border-white/5'
+                  }`}
+                >
+                  Personalizar
+                </Button>
+              </div>
+
+              {/* Tab: Rápida (Presets) */}
+              {configTab === 'rapida' && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {presets.map((preset) => (
+                      <Button
+                        key={preset.id}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handlePresetSelect(preset.id)}
+                        className={`
+                          h-9 text-[11px] font-bold tracking-wide px-1
+                          border transition-all
+                          ${config.preset === preset.id && !config.useCustomCycle
+                            ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300' 
+                            : 'bg-[#111] border-white/5 text-slate-400 hover:text-white hover:border-white/20'
+                          }
+                        `}
+                      >
+                        {preset.label}
+                      </Button>
+                    ))}
+                  </div>
+                  
+                  {/* Start Date - only for cycle presets */}
+                  {config.preset && config.preset !== 'adm' && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                        Primeiro dia de Trabalho
+                      </span>
+                      <input
+                        type="date"
+                        value={config.startDate}
+                        onChange={(e) => updateConfig({ startDate: e.target.value })}
+                        className="w-full h-10 px-3 bg-[#111] border border-white/10 rounded-lg text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
+
+              {/* Tab: Personalizar (Cycle Builder) */}
+              {configTab === 'personalizar' && (
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                      Construir Ciclo
+                    </span>
+                    
+                    {config.customCycle.length === 0 && (
+                      <p className="text-[11px] text-slate-500">
+                        Adicione passos para criar seu ciclo personalizado.
+                      </p>
+                    )}
+
+                    {/* Cycle Steps */}
+                    <div className="space-y-2">
+                      {config.customCycle.map((step, index) => (
+                        <div key={index} className="flex items-center gap-2 bg-[#111] p-2 rounded-lg border border-white/5">
+                          <input
+                            type="number"
+                            min={1}
+                            max={30}
+                            value={step.days}
+                            onChange={(e) => updateCycleStep(index, { days: parseInt(e.target.value) || 1 })}
+                            className="w-12 h-8 px-2 bg-[#0a0a0a] border border-white/10 rounded text-center text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
+                          />
+                          <span className="text-[10px] text-slate-500">dia(s) de</span>
+                          <select
+                            value={step.status}
+                            onChange={(e) => updateCycleStep(index, { status: parseInt(e.target.value) as ShiftStatus })}
+                            className="flex-1 h-8 px-2 bg-[#0a0a0a] border border-white/10 rounded text-sm text-slate-200 focus:outline-none focus:border-cyan-500/50"
+                          >
+                            <option value={1}>🔴 Trabalho</option>
+                            <option value={0}>🟢 Folga</option>
+                            <option value={2}>🟡 Sobreaviso</option>
+                          </select>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeCycleStep(index)}
+                            className="h-8 w-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={addCycleStep}
+                      className="w-full h-9 text-xs text-slate-400 hover:text-white border border-dashed border-white/10 hover:border-white/30"
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      Adicionar Passo
+                    </Button>
+                  </div>
+
+                  {/* Start Date for custom cycle */}
+                  {config.customCycle.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                        Data Inicial do Ciclo
+                      </span>
+                      <input
+                        type="date"
+                        value={config.startDate}
+                        onChange={(e) => updateConfig({ startDate: e.target.value })}
+                        className="w-full h-10 px-3 bg-[#111] border border-white/10 rounded-lg text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Fixed Off Days - Always visible */}
+              <div className="space-y-2 pt-2 border-t border-white/5">
+                <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                  Folgas Fixas (Ignora Ciclo)
+                </span>
+                <div className="flex gap-1.5">
+                  {weekDayLabels.map((label, index) => (
+                    <Button
+                      key={index}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => toggleFixedOffDay(index)}
+                      className={`
+                        flex-1 h-9 text-[10px] font-bold px-0
+                        border transition-all
+                        ${config.fixedOffDays.includes(index)
+                          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' 
+                          : 'bg-[#111] border-white/5 text-slate-500 hover:text-white hover:border-white/20'
+                        }
+                      `}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
           {/* Calendar */}
-          {config.preset && (
+          {hasConfig && (
             <div className="space-y-3">
               {/* Month Navigation */}
               <div className="flex items-center justify-between">
@@ -272,7 +444,7 @@ export const ShiftCalendarSection = () => {
 
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 gap-1">
-                {weekDays.map((day, i) => (
+                {weekDayShort.map((day, i) => (
                   <div key={i} className="h-6 flex items-center justify-center">
                     <span className="text-[10px] text-slate-600 font-mono">{day}</span>
                   </div>
@@ -288,8 +460,14 @@ export const ShiftCalendarSection = () => {
                 
                 {/* Actual days */}
                 {calendarDays.map((day) => {
-                  const isWork = isWorkDay(day, config);
+                  const status = getShiftStatus(day, config);
                   const isToday = isSameDay(day, new Date());
+                  
+                  const statusStyles: Record<ShiftStatus, string> = {
+                    0: 'bg-emerald-600/20 text-emerald-400', // Folga
+                    1: 'bg-rose-600/30 text-rose-300',       // Trabalho
+                    2: 'bg-amber-500/25 text-amber-400',     // Sobreaviso
+                  };
                   
                   return (
                     <div
@@ -297,10 +475,7 @@ export const ShiftCalendarSection = () => {
                       className={`
                         h-9 flex items-center justify-center rounded-lg
                         text-xs font-mono transition-colors
-                        ${isWork 
-                          ? 'bg-rose-600/30 text-rose-300' 
-                          : 'bg-emerald-600/20 text-emerald-400'
-                        }
+                        ${statusStyles[status]}
                         ${isToday ? 'ring-1 ring-white/40' : ''}
                       `}
                     >
@@ -311,16 +486,29 @@ export const ShiftCalendarSection = () => {
               </div>
 
               {/* Legend */}
-              <div className="flex items-center justify-center gap-6 pt-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-rose-600/50" />
-                  <span className="text-[10px] text-slate-500">Trabalho</span>
+              <div className="flex items-center justify-center gap-4 pt-2">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-rose-600" />
+                  <span className="text-[10px] text-slate-500">Plantão</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-emerald-600/40" />
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                  <span className="text-[10px] text-slate-500">Sobreaviso</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
                   <span className="text-[10px] text-slate-500">Folga</span>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* No config message */}
+          {!hasConfig && !showConfig && (
+            <div className="text-center py-4">
+              <p className="text-xs text-slate-500">
+                Clique em <Settings className="w-3 h-3 inline mx-1" /> para configurar sua escala.
+              </p>
             </div>
           )}
         </div>
