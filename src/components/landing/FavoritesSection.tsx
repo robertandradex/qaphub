@@ -3,6 +3,27 @@ import { Button } from "@/components/ui/button";
 import { Star } from 'lucide-react';
 import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@/config/links";
 
+const getLinkUrl = (link: SiteLink) => {
+  if (typeof window === 'undefined' || !navigator) return link.url;
+  
+  const userAgent = navigator.userAgent;
+  const isAndroid = /android/i.test(userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+  
+  // Regra 1: Android com androidUrl
+  if (isAndroid && link.androidUrl) {
+    return link.androidUrl;
+  }
+  
+  // Regra 2: iOS com iosUrl
+  if (isIOS && link.iosUrl) {
+    return link.iosUrl;
+  }
+  
+  // Fallback: URL padrão
+  return link.url;
+};
+
 export const FavoritesSection = () => {
   const [topLinks, setTopLinks] = useState<SiteLink[]>([]);
 
@@ -10,7 +31,7 @@ export const FavoritesSection = () => {
     const clickHistory = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
     const sortedLinkNames = Object.entries(clickHistory)
       .sort(([, a], [, b]) => (b as number) - (a as number))
-      .slice(0, 5)
+      .slice(0, 6)
       .map(([name]) => name);
     
     const allLinks = [...operationalLinks, ...administrativeLinks, ...trafficLinks];
@@ -39,7 +60,7 @@ export const FavoritesSection = () => {
             className="h-auto min-h-[80px] bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/5 hover:border-white/20 text-white p-4 flex flex-col items-start justify-center whitespace-normal rounded-xl shadow-lg transition-all active:scale-[0.98]"
             asChild
           >
-            <a href={link.url} target="_blank" rel="noopener noreferrer" className="w-full">
+            <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer" className="w-full">
               <span className="font-bold text-xs text-cyan-100 mb-1 block w-full truncate">
                 {link.name}
               </span>
