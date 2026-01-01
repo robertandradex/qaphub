@@ -12,9 +12,11 @@ export type SiteLink = {
 // --- LISTA OPERACIONAL ---
 export const operationalLinks: SiteLink[] = [
   { 
-    name: "DELTA AZUL", 
+    name: "QAP HUB IA", 
     description: "IA para criar RAPs técnicos", 
-    url: "https://chatgpt.com/g/g-683fa0804e088191a20604d9f9e3c499-delta-azul" 
+    url: "https://chatgpt.com/g/g-6841072c85d88191bc241119f4ce8fd9-qap-hub-ia",
+    androidUrl: "intent://chatgpt.com/g/g-6841072c85d88191bc241119f4ce8fd9-qap-hub-ia#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https://chatgpt.com/g/g-6841072c85d88191bc241119f4ce8fd9-qap-hub-ia;end",
+    iosUrl: "https://chatgpt.com/g/g-6841072c85d88191bc241119f4ce8fd9-qap-hub-ia"
   },
   { 
     name: "GENESIS", 
