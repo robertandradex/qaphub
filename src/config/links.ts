@@ -113,18 +113,28 @@ export const operationalLinks: SiteLink[] = [
 
 // --- LISTA ADMINISTRATIVA ---
 export const administrativeLinks: SiteLink[] = [
+  { 
+    name: "SGPOL", 
+    description: "Sistema de Gestão Policial", 
+    url: "https://sgpol.pm.df.gov.br/" 
+  },
+  { 
+    name: "SVG", 
+    description: "Serviço Voluntário Gratificado", 
+    url: "https://svg.pm.df.gov.br/" 
+  },
   { name: "SEI", description: "Sistema Eletrônico de Informações", url: "https://sip.df.gov.br/sip/login.php?sigla_orgao_sistema=GDF&sigla_sistema=SEI&infra_url=L3NlaS8=" },
   { name: "CÁLCULO DE REMUNERAÇÃO", description: "Cálculo de Remuneração de Militares", url: "https://militaresdf.com.br/" },
   { name: "CALCULADORA DE PROMOÇÃO", description: "Calculadora de promoção com e sem redução de interstício", url: "https://pmdfpromocoes.streamlit.app/" },
-  { name: "DOCUMENTOS DIVERSOS", description: "Pasta com documentos diversos relativos ao serviço", url: "https://drive.google.com/drive/folders/1lDDT0gvbX2rOTC43tZ_0Tbhfd-OGeeAy?usp=sharing" },
   { 
-    name: "PORTAL SAÚDE", 
+    name: "PORTAL SAÚDE (DSAP)", 
     description: "Agendamento e Carteira Digital", 
     url: "https://www.pm.df.gov.br/saude",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.pmdf.saudeapp&hl=pt_BR",
     iosUrl: "https://apps.apple.com/br/app/pmdf-sa%C3%BAde/id6747361717"
   },
   { name: "CLÍNICAS CREDENCIADAS", description: "Lista de clínicas conveniadas à PMDF", url: "https://www.pm.df.gov.br/saude/clinicas" },
+  { name: "DOCUMENTOS DIVERSOS", description: "Pasta com documentos diversos relativos ao serviço", url: "https://drive.google.com/drive/folders/1lDDT0gvbX2rOTC43tZ_0Tbhfd-OGeeAy?usp=sharing" },
 ];
 
 // --- LISTA TRÂNSITO ---
