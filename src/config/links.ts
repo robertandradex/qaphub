@@ -114,6 +114,11 @@ export const operationalLinks: SiteLink[] = [
     description: "IA para reconhecimento de placas de veículos", 
     url: "https://app.platerecognizer.com/image/view/1902887321-0c616db5c6/?region=" 
   },
+  { 
+    name: "IDENTIFI-CAR", 
+    description: "Guia de identificação veicular (Chassi/Motor)", 
+    url: "https://pwa.fabricadeaplicativos.com.br/identifi-car#/home" 
+  },
 ];
 
 // --- LISTA ADMINISTRATIVA ---
