@@ -109,6 +109,11 @@ export const operationalLinks: SiteLink[] = [
     description: "WhatsApp para consultas em Goiás", 
     url: "https://api.whatsapp.com/send/?phone=556296575132&text&type=phone_number&app_absent=0" 
   },
+  { 
+    name: "PLATE RECOGNIZER", 
+    description: "IA para reconhecimento de placas de veículos", 
+    url: "https://app.platerecognizer.com/image/view/1902887321-0c616db5c6/?region=" 
+  },
 ];
 
 // --- LISTA ADMINISTRATIVA ---
@@ -127,11 +132,21 @@ export const administrativeLinks: SiteLink[] = [
   { name: "CÁLCULO DE REMUNERAÇÃO", description: "Cálculo de Remuneração de Militares", url: "https://militaresdf.com.br/" },
   { name: "CALCULADORA DE PROMOÇÃO", description: "Calculadora de promoção com e sem redução de interstício", url: "https://pmdfpromocoes.streamlit.app/" },
   { 
-    name: "PORTAL SAÚDE (DSAP)", 
+    name: "PORTAL SAÚDE - DSAP (APP)", 
     description: "Agendamento e Carteira Digital", 
     url: "https://www.pm.df.gov.br/saude",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.pmdf.saudeapp&hl=pt_BR",
     iosUrl: "https://apps.apple.com/br/app/pmdf-sa%C3%BAde/id6747361717"
+  },
+  { 
+    name: "DSAP SAU (WHATSAPP)", 
+    description: "Atendimento via WhatsApp", 
+    url: "https://api.whatsapp.com/send/?phone=556131908072&text&type=phone_number&app_absent=0" 
+  },
+  { 
+    name: "DSAP BIENAL (LIGAÇÃO)", 
+    description: "Agendamento de inspeção de saúde", 
+    url: "tel:06131901540" 
   },
   { name: "CLÍNICAS CREDENCIADAS", description: "Lista de clínicas conveniadas à PMDF", url: "https://www.pm.df.gov.br/saude/clinicas" },
   { name: "DOCUMENTOS DIVERSOS", description: "Pasta com documentos diversos relativos ao serviço", url: "https://drive.google.com/drive/folders/1lDDT0gvbX2rOTC43tZ_0Tbhfd-OGeeAy?usp=sharing" },
