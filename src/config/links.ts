@@ -133,28 +133,55 @@ export const administrativeLinks: SiteLink[] = [
     description: "Serviço Voluntário Gratificado", 
     url: "https://svg.pm.df.gov.br/" 
   },
-  { name: "SEI", description: "Sistema Eletrônico de Informações", url: "https://sip.df.gov.br/sip/login.php?sigla_orgao_sistema=GDF&sigla_sistema=SEI&infra_url=L3NlaS8=" },
-  { name: "CÁLCULO DE REMUNERAÇÃO", description: "Cálculo de Remuneração de Militares", url: "https://militaresdf.com.br/" },
-  { name: "CALCULADORA DE PROMOÇÃO", description: "Calculadora de promoção com e sem redução de interstício", url: "https://pmdfpromocoes.streamlit.app/" },
   { 
-    name: "PORTAL SAÚDE - DSAP (APP)", 
+    name: "SEI", 
+    description: "Sistema Eletrônico de Informações", 
+    url: "https://sip.df.gov.br/sip/login.php?sigla_orgao_sistema=GDF&sigla_sistema=SEI&infra_url=L3NlaS8=" 
+  },
+  { 
+    name: "CÁLCULO DE REMUNERAÇÃO", 
+    description: "Cálculo de Remuneração de Militares", 
+    url: "https://militaresdf.com.br/" 
+  },
+  { 
+    name: "CALCULADORA DE PROMOÇÃO", 
+    description: "Calculadora de promoção com e sem redução de interstício", 
+    url: "https://pmdfpromocoes.streamlit.app/" 
+  },
+  // --- INÍCIO BLOCO SAÚDE ---
+  { 
+    name: "PORTAL SAUDE - DSAP (APP)", 
     description: "Agendamento e Carteira Digital", 
     url: "https://www.pm.df.gov.br/saude",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.pmdf.saudeapp&hl=pt_BR",
     iosUrl: "https://apps.apple.com/br/app/pmdf-sa%C3%BAde/id6747361717"
   },
   { 
-    name: "DSAP SAU (WHATSAPP)", 
+    name: "PORTAL SAÚDE - DSAP (site)", 
+    description: "Acesso via navegador Web", 
+    url: "https://portalsaudepmdf.pm.df.gov.br/" 
+  },
+  { 
+    name: "DSAP SAU (Whatsapp)", 
     description: "Atendimento via WhatsApp", 
     url: "https://api.whatsapp.com/send/?phone=556131908072&text&type=phone_number&app_absent=0" 
   },
   { 
-    name: "DSAP BIENAL (LIGAÇÃO)", 
-    description: "Agendamento de inspeção de saúde", 
+    name: "DSAP BIENAL (somente ligação)", 
+    description: "061 3190-1540", 
     url: "tel:06131901540" 
   },
-  { name: "CLÍNICAS CREDENCIADAS", description: "Lista de clínicas conveniadas à PMDF", url: "https://www.pm.df.gov.br/saude/clinicas" },
-  { name: "DOCUMENTOS DIVERSOS", description: "Pasta com documentos diversos relativos ao serviço", url: "https://drive.google.com/drive/folders/1lDDT0gvbX2rOTC43tZ_0Tbhfd-OGeeAy?usp=sharing" },
+  { 
+    name: "CLÍNICAS CREDENCIADAS", 
+    description: "Lista de clínicas conveniadas à PMDF", 
+    url: "https://www.pm.df.gov.br/saude/clinicas" 
+  },
+  // --- FIM BLOCO SAÚDE ---
+  { 
+    name: "DOCUMENTOS DIVERSOS", 
+    description: "Pasta com documentos diversos relativos ao serviço", 
+    url: "https://drive.google.com/drive/folders/1DocPcS12qo4NRxtr-ou07T-6NZ51aQK4?usp=drive_link" 
+  }
 ];
 
 // --- LISTA TRÂNSITO ---
