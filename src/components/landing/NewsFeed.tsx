@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Radio } from "lucide-react";
+import { Radio, ShieldAlert } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -8,16 +8,24 @@ interface FeedItem {
   link: string;
   pubDate: string;
   author: string;
+  description: string;
+  thumbnail: string;
 }
 
 const GOOGLE_NEWS_URL =
   'https://news.google.com/rss/search?q=' +
   encodeURIComponent(
-    '("Polícia Militar" OR "STJ" OR "Jurisprudência" OR "STF" OR "Rotam" OR "BOPE") AND ("Confronto" OR "Decisão" OR "Absolvição" OR "Tática" OR "Procedimento" OR "Abordagem" OR "Flagrante") -concurso -edital -inscrição -vagas -enem -vestibular -salário'
+    '("Polícia Militar" OR "PMDF" OR "PMGO" OR "PMSP") AND ("Fundada suspeita" OR "Busca pessoal" OR "Invasão de domicílio" OR "Nulidade das provas" OR "Reconhecimento fotográfico" OR "Audiência de custódia" OR "Excludente de ilicitude" OR "Uso progressivo da força" OR "Abuso de Autoridade" OR "Prisão em flagrante" OR "Decisão STJ" OR "Decisão STF" OR "Súmula Vinculante" OR "Habeas Corpus" OR "Confronto armado" OR "Intervenção policial" OR "Legítima defesa" OR "Câmeras corporais" OR "Abordagem veicular" OR "Tráfico privilegiado") -concurso -edital -inscrição -vagas -enem -vestibular -salário'
   ) +
   '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
 
 const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_NEWS_URL)}`;
+
+function extractImageFromHtml(html: string): string | null {
+  if (!html) return null;
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match?.[1] || null;
+}
 
 export const NewsFeed = () => {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -42,38 +50,61 @@ export const NewsFeed = () => {
       <div className="flex items-center gap-2 mb-4 px-2">
         <Radio className="w-3.5 h-3.5 text-cyan-500" />
         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-          QAP NEWS — Inteligência & Ocorrências
+          QAP NEWS
         </h3>
       </div>
 
       <div className="flex flex-col gap-3">
-        {items.map((item, i) => (
-          <a
-            key={i}
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 p-4 transition-all duration-200 active:scale-[0.99]"
-          >
-            <p className="text-sm font-semibold text-white leading-snug mb-2 line-clamp-2">
-              {item.title}
-            </p>
-            <div className="flex items-center gap-2 text-[10px] font-mono">
-              {item.author && (
-                <span className="text-cyan-400 uppercase tracking-wider">
-                  {item.author}
-                </span>
-              )}
-              <span className="text-slate-600">•</span>
-              <span className="text-slate-500">
-                {formatDistanceToNow(new Date(item.pubDate), {
-                  addSuffix: true,
-                  locale: ptBR,
-                })}
-              </span>
-            </div>
-          </a>
-        ))}
+        {items.map((item, i) => {
+          const imgSrc = item.thumbnail || extractImageFromHtml(item.description);
+
+          return (
+            <a
+              key={i}
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex gap-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 p-3 transition-all duration-200 active:scale-[0.99]"
+            >
+              <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-slate-800 flex items-center justify-center">
+                {imgSrc ? (
+                  <img
+                    src={imgSrc}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                      (e.currentTarget.parentElement as HTMLElement).classList.add("fallback-icon");
+                    }}
+                  />
+                ) : (
+                  <ShieldAlert className="w-8 h-8 text-slate-600" />
+                )}
+              </div>
+
+              <div className="flex flex-col justify-center min-w-0 flex-1">
+                <p className="text-sm font-semibold text-white leading-snug mb-1.5 line-clamp-2">
+                  {item.title}
+                </p>
+                <div className="flex items-center gap-2 text-[10px] font-mono">
+                  {item.author && (
+                    <span className="text-cyan-400 uppercase tracking-wider truncate max-w-[120px]">
+                      {item.author}
+                    </span>
+                  )}
+                  <span className="text-slate-600">•</span>
+                  <span className="text-slate-500">
+                    {formatDistanceToNow(new Date(item.pubDate), {
+                      addSuffix: true,
+                      locale: ptBR,
+                    })}
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
   );
