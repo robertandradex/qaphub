@@ -5,6 +5,7 @@ import { LinksAccordionSection } from "@/components/landing/LinksAccordionSectio
 import { FavoritesSection } from "@/components/landing/FavoritesSection";
 import { ShiftCalendarSection } from "@/components/landing/ShiftCalendarSection";
 import { WeeklyScaleWidget } from "@/components/landing/WeeklyScaleWidget";
+import { NewsFeed } from "@/components/landing/NewsFeed";
 
 const Index = () => {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -52,6 +53,8 @@ const Index = () => {
         />
 
         <ShiftCalendarSection />
+
+        <NewsFeed />
 
       </main>
 
