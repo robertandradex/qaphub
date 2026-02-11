@@ -9,6 +9,7 @@ interface FeedItem {
   pubDate: string;
   author: string;
   description: string;
+  content: string; // Added to interface
   thumbnail: string;
   enclosure?: { link?: string };
 }
@@ -16,13 +17,13 @@ interface FeedItem {
 const buildRssUrl = (query: string) => {
   const googleUrl =
     'https://news.google.com/rss/search?q=' +
-    encodeURIComponent(query) +
+    encodeURIComponent(query + ' when:14d') +
     '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
   return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(googleUrl)}`;
 };
 
 const QUERY_TACTICAL =
-  '("PMDF" OR "Polícia Militar do DF" OR "PMGO" OR "Polícia Militar de Goiás" OR "PMMG" OR "Polícia Militar" OR "Rotam" OR "GTOP" OR "Patamo" OR "Bavop") AND ("Confronto" OR "Abordagem" OR "Prisão" OR "Flagrante" OR "Operação" OR "Troca de tiros" OR "Busca Pessoal" OR "Invasão de Domicílio" OR "Excludente de Ilicitude" OR "Câmera Corporal" OR "Perseguição") -concurso -edital -inscrição -vagas -enem -vestibular -salário -assédio -pensão';
+  '("PMDF" OR "PMGO" OR "Polícia Militar") AND ("Operação" OR "Prisão" OR "Decisão" OR "Confronto") -concurso -edital -inscrição -vagas -enem -vestibular -salário -assédio -pensão';
 
 const QUERY_OFFICIAL =
   'site:pm.df.gov.br OR site:pm.go.gov.br OR site:pcdf.df.gov.br OR "PMDF" OR "PMGO" -concurso -edital -inscrição -vagas';
@@ -30,20 +31,30 @@ const QUERY_OFFICIAL =
 const RSS_TACTICAL = buildRssUrl(QUERY_TACTICAL);
 const RSS_OFFICIAL = buildRssUrl(QUERY_OFFICIAL);
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
 
 const getImageUrl = (item: FeedItem): string | null => {
   if (item.enclosure?.link) return item.enclosure.link;
   if (item.thumbnail) return item.thumbnail;
-  const imgMatch = item.description?.match(/src=["']([^"']+)["']/);
+
+  // Try to find image in description or content
+  const imgMatch = (item.description || item.content || '').match(/src=["']([^"']+)["']/);
   if (imgMatch && imgMatch[1]) return imgMatch[1];
+
   return null;
 };
 
-const getFallbackIcon = (title: string, link?: string) => {
+const getFallbackIcon = (item: FeedItem) => {
+  const { title, link, author } = item;
   const t = title.toLowerCase();
+  const a = author?.toLowerCase() || '';
+
   // Official PMDF/PMGO portal
-  if (link && /(pm\.df\.gov\.br|pm\.go\.gov\.br|pcdf\.df\.gov\.br)/.test(link)) {
+  // Check link match or author name match
+  if (
+    (link && /(pm\.df\.gov\.br|pm\.go\.gov\.br|pcdf\.df\.gov\.br)/.test(link)) ||
+    /polícia militar do distrito federal|pmdf|pmgo|polícia militar de goiás/.test(a)
+  ) {
     return <ShieldAlert className="w-8 h-8 text-blue-500" />;
   }
   if (/stf|stj|decisão|justiça|súmula|habeas|absolvição/.test(t)) {
@@ -65,7 +76,7 @@ export const NewsFeed = () => {
         const res = await fetch(url);
         const data = await res.json();
         if (data.status === "ok" && data.items?.length) return data.items;
-      } catch {}
+      } catch { }
       return [];
     };
 
@@ -84,11 +95,11 @@ export const NewsFeed = () => {
         const recent = Array.from(seen.values())
           .filter((item) => {
             const pubTime = new Date(item.pubDate).getTime();
-            return now - pubTime <= SEVEN_DAYS_MS;
+            return now - pubTime <= TEN_DAYS_MS;
           })
           .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
 
-        setItems(recent.slice(0, 15));
+        setItems(recent.slice(0, 30));
       })
       .finally(() => setLoaded(true));
   }, []);
@@ -131,7 +142,7 @@ export const NewsFeed = () => {
                   />
                 ) : null}
                 <span className={`fallback-icon ${imgSrc ? 'hidden' : ''}`}>
-                  {getFallbackIcon(item.title, item.link)}
+                  {getFallbackIcon(item)}
                 </span>
               </div>
 
