@@ -16,7 +16,7 @@ interface FeedItem {
 const GOOGLE_NEWS_URL =
   'https://news.google.com/rss/search?q=' +
   encodeURIComponent(
-    '("Polícia Militar" OR "PMDF" OR "Rota" OR "BOPE" OR "STJ" OR "STF") AND ("Operação" OR "Prisão" OR "Decisão" OR "Confronto" OR "Justiça" OR "Flagrante" OR "Tiroteio" OR "Absolvição") -concurso -edital -inscrição -vagas -enem -vestibular'
+    '("PMDF" OR "Polícia Militar do DF" OR "PMGO" OR "Polícia Militar de Goiás" OR "PMMG" OR "Polícia Militar" OR "Rotam" OR "GTOP" OR "Patamo" OR "Bavop") AND ("Confronto" OR "Abordagem" OR "Prisão" OR "Flagrante" OR "Operação" OR "Troca de tiros" OR "Busca Pessoal" OR "Invasão de Domicílio" OR "Excludente de Ilicitude" OR "Câmera Corporal" OR "Perseguição") -concurso -edital -inscrição -vagas -enem -vestibular -salário -assédio -pensão'
   ) +
   '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
 
