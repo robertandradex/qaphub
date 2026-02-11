@@ -10,132 +10,18 @@ import {
   getDay, 
   isSameDay,
   addMonths,
-  subMonths,
-  differenceInDays,
-  isBefore,
-  parseISO
+  subMonths
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { 
+  ShiftStatus, ShiftPreset, CycleStep, ShiftConfig, 
+  defaultShiftConfig as defaultConfig, SHIFT_STORAGE_KEY as STORAGE_KEY, getShiftStatus 
+} from '@/hooks/useShiftStatus';
 
-// 0 = Folga, 1 = Trabalho, 2 = Sobreaviso, null = Neutro (antes da data inicial)
-type ShiftStatus = 0 | 1 | 2;
-type ShiftPreset = '12x36' | '12x60' | '24x72' | '8x40' | 'adm' | null;
 type ConfigTab = 'rapida' | 'personalizar';
 
-interface CycleStep {
-  days: number;
-  status: ShiftStatus;
-}
-
-interface ShiftConfig {
-  preset: ShiftPreset;
-  startDate: string;
-  customCycle: CycleStep[];
-  fixedOffDays: number[]; // 0=Dom, 1=Seg, ..., 6=Sab
-  useCustomCycle: boolean;
-  hasFolgao: boolean;
-  folgaoInterval: number; // A cada X plantões
-}
-
-const defaultConfig: ShiftConfig = {
-  preset: null,
-  startDate: format(new Date(), 'yyyy-MM-dd'),
-  customCycle: [],
-  fixedOffDays: [],
-  useCustomCycle: false,
-  hasFolgao: false,
-  folgaoInterval: 3,
-};
-
-const STORAGE_KEY = 'qap_shift_config_v3';
-
 // Generate cycle array from preset
-const getPresetCycle = (preset: ShiftPreset): ShiftStatus[] => {
-  switch (preset) {
-    case '12x36':
-    case '8x40':
-      return [1, 0]; // 1 trabalho, 1 folga
-    case '12x60':
-      return [1, 0, 0]; // 1 trabalho, 2 folgas
-    case '24x72':
-      return [1, 0, 0, 0]; // 1 trabalho, 3 folgas
-    default:
-      return [];
-  }
-};
-
-// Convert custom cycle steps to flat array
-const customCycleToArray = (steps: CycleStep[]): ShiftStatus[] => {
-  const result: ShiftStatus[] = [];
-  steps.forEach(step => {
-    for (let i = 0; i < step.days; i++) {
-      result.push(step.status);
-    }
-  });
-  return result;
-};
-
-// Get shift status for a given date with hierarchy:
-// 1. Date < StartDate? -> null (neutral)
-// 2. Fixed Off Day? -> 0 (folga)
-// 3. Folgão day? -> 0 (folga)
-// 4. Normal cycle calculation
-const getShiftStatus = (date: Date, config: ShiftConfig): ShiftStatus | null => {
-  const startDate = parseISO(config.startDate);
-  
-  // 1. Before start date -> neutral
-  if (isBefore(date, startDate)) {
-    return null;
-  }
-  
-  const weekday = getDay(date); // 0=Dom, 6=Sab
-  
-  // 2. Fixed off days override everything
-  if (config.fixedOffDays.includes(weekday)) {
-    return 0; // Folga
-  }
-
-  // ADM preset: Mon-Fri work, Sat-Sun off
-  if (config.preset === 'adm' && !config.useCustomCycle) {
-    return weekday >= 1 && weekday <= 5 ? 1 : 0;
-  }
-
-  // Get the cycle array
-  let cycle: ShiftStatus[] = [];
-  if (config.useCustomCycle && config.customCycle.length > 0) {
-    cycle = customCycleToArray(config.customCycle);
-  } else if (config.preset) {
-    cycle = getPresetCycle(config.preset);
-  }
-
-  if (cycle.length === 0) return 0;
-
-  const daysDiff = differenceInDays(date, startDate);
-  
-  // Calculate cycle index
-  const cycleIndex = daysDiff % cycle.length;
-  const baseStatus = cycle[cycleIndex];
-  
-  // 3. Folgão logic - only applies if hasFolgao is enabled and this would be a work day
-  if (config.hasFolgao && config.folgaoInterval > 0 && baseStatus === 1) {
-    // Count how many work days have occurred from start date to this date (inclusive)
-    let workDayCount = 0;
-    
-    for (let d = 0; d <= daysDiff; d++) {
-      const checkIndex = d % cycle.length;
-      if (cycle[checkIndex] === 1) {
-        workDayCount++;
-      }
-    }
-    
-    // If this work day hits the folgão interval, it becomes a folga
-    if (workDayCount > 0 && workDayCount % (config.folgaoInterval + 1) === 0) {
-      return 0; // Folga (Folgão)
-    }
-  }
-
-  return baseStatus;
-};
+// Shift logic now imported from useShiftStatus
 
 const weekDayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const weekDayShort = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -164,6 +50,7 @@ export const ShiftCalendarSection = () => {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      window.dispatchEvent(new Event("storage"));
     } catch (e) {
       console.error('Failed to save shift config:', e);
     }

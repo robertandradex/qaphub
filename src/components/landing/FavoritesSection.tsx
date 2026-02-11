@@ -16,10 +16,14 @@ const getLinkUrl = (link: SiteLink) => {
   return link.url;
 };
 
-export const FavoritesSection = () => {
+interface FavoritesSectionProps {
+  onLinkClick?: (name: string) => void;
+}
+
+export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
   const [topLinks, setTopLinks] = useState<SiteLink[]>([]);
 
-  useEffect(() => {
+  const loadFavorites = () => {
     const clickHistory = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
     const sortedLinkNames = Object.entries(clickHistory)
       .sort(([, a], [, b]) => (b as number) - (a as number))
@@ -32,6 +36,13 @@ export const FavoritesSection = () => {
       .filter((link): link is SiteLink => link !== undefined);
 
     setTopLinks(favorites);
+  };
+
+  useEffect(() => {
+    loadFavorites();
+    const handler = () => loadFavorites();
+    window.addEventListener('storage', handler);
+    return () => window.removeEventListener('storage', handler);
   }, []);
 
   if (topLinks.length === 0) return null;
@@ -52,7 +63,7 @@ export const FavoritesSection = () => {
             className="h-auto min-h-[80px] bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/5 hover:border-white/20 text-white p-4 flex flex-col items-start justify-center whitespace-normal rounded-xl shadow-lg transition-all active:scale-[0.98]"
             asChild
           >
-            <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer" className="w-full">
+            <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer" className="w-full" onClick={() => onLinkClick?.(link.name)}>
               <span className="font-bold text-xs text-cyan-100 mb-1 block w-full truncate">
                 {link.name}
               </span>
