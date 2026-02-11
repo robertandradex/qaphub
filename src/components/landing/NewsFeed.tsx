@@ -16,13 +16,13 @@ interface FeedItem {
 const GOOGLE_NEWS_URL =
   'https://news.google.com/rss/search?q=' +
   encodeURIComponent(
-    '("Polícia Militar" OR "Policia Militar" OR "PMDF" OR "Rota" OR "BOPE" OR "Força Tática") AND ("Fundada suspeita" OR "Busca pessoal" OR "Invasão de domicílio" OR "Nulidade das provas" OR "Reconhecimento fotográfico" OR "Audiência de custódia" OR "Excludente de ilicitude" OR "Abuso de Autoridade" OR "Prisão em flagrante" OR "Decisão STJ" OR "Decisão STF" OR "Súmula Vinculante" OR "Confronto armado" OR "Intervenção policial" OR "Legítima defesa" OR "Câmeras corporais" OR "Tráfico privilegiado") -concurso -edital -inscrição -vagas -enem -vestibular -salário'
+    '("Polícia Militar" OR "PMDF" OR "Rota" OR "BOPE" OR "STJ" OR "STF") AND ("Operação" OR "Prisão" OR "Decisão" OR "Confronto" OR "Justiça" OR "Flagrante" OR "Tiroteio" OR "Absolvição") -concurso -edital -inscrição -vagas -enem -vestibular'
   ) +
   '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
 
 const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_NEWS_URL)}`;
 
-const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const getImageUrl = (item: FeedItem): string | null => {
   if (item.enclosure?.link) return item.enclosure.link;
@@ -34,10 +34,13 @@ const getImageUrl = (item: FeedItem): string | null => {
 
 const getFallbackIcon = (title: string) => {
   const t = title.toLowerCase();
-  if (/stf|stj|decisão|súmula|habeas|nulidade/.test(t)) {
+  if (/stf|stj|decisão|justiça|súmula|habeas|absolvição/.test(t)) {
     return <Scale className="w-8 h-8 text-yellow-500" />;
   }
-  return <Siren className="w-8 h-8 text-cyan-500" />;
+  if (/tiro|confronto|operação|rota|tiroteio|flagrante/.test(t)) {
+    return <Siren className="w-8 h-8 text-red-500" />;
+  }
+  return <ShieldAlert className="w-8 h-8 text-cyan-500" />;
 };
 
 export const NewsFeed = () => {
@@ -52,7 +55,7 @@ export const NewsFeed = () => {
           const now = Date.now();
           const recent = data.items.filter((item: FeedItem) => {
             const pubTime = new Date(item.pubDate).getTime();
-            return now - pubTime <= TEN_DAYS_MS;
+            return now - pubTime <= SEVEN_DAYS_MS;
           });
           setItems(recent.slice(0, 10));
         }
