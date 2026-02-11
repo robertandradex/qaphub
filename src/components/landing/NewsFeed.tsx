@@ -13,14 +13,22 @@ interface FeedItem {
   enclosure?: { link?: string };
 }
 
-const GOOGLE_NEWS_URL =
-  'https://news.google.com/rss/search?q=' +
-  encodeURIComponent(
-    '("PMDF" OR "Polícia Militar do DF" OR "PMGO" OR "Polícia Militar de Goiás" OR "PMMG" OR "Polícia Militar" OR "Rotam" OR "GTOP" OR "Patamo" OR "Bavop") AND ("Confronto" OR "Abordagem" OR "Prisão" OR "Flagrante" OR "Operação" OR "Troca de tiros" OR "Busca Pessoal" OR "Invasão de Domicílio" OR "Excludente de Ilicitude" OR "Câmera Corporal" OR "Perseguição") -concurso -edital -inscrição -vagas -enem -vestibular -salário -assédio -pensão'
-  ) +
-  '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
+const buildRssUrl = (query: string) => {
+  const googleUrl =
+    'https://news.google.com/rss/search?q=' +
+    encodeURIComponent(query) +
+    '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
+  return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(googleUrl)}`;
+};
 
-const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_NEWS_URL)}`;
+const QUERY_TACTICAL =
+  '("PMDF" OR "Polícia Militar do DF" OR "PMGO" OR "Polícia Militar de Goiás" OR "PMMG" OR "Polícia Militar" OR "Rotam" OR "GTOP" OR "Patamo" OR "Bavop") AND ("Confronto" OR "Abordagem" OR "Prisão" OR "Flagrante" OR "Operação" OR "Troca de tiros" OR "Busca Pessoal" OR "Invasão de Domicílio" OR "Excludente de Ilicitude" OR "Câmera Corporal" OR "Perseguição") -concurso -edital -inscrição -vagas -enem -vestibular -salário -assédio -pensão';
+
+const QUERY_OFFICIAL =
+  'site:pm.df.gov.br OR site:pm.go.gov.br OR site:pcdf.df.gov.br OR "PMDF" OR "PMGO" -concurso -edital -inscrição -vagas';
+
+const RSS_TACTICAL = buildRssUrl(QUERY_TACTICAL);
+const RSS_OFFICIAL = buildRssUrl(QUERY_OFFICIAL);
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -32,8 +40,12 @@ const getImageUrl = (item: FeedItem): string | null => {
   return null;
 };
 
-const getFallbackIcon = (title: string) => {
+const getFallbackIcon = (title: string, link?: string) => {
   const t = title.toLowerCase();
+  // Official PMDF/PMGO portal
+  if (link && /(pm\.df\.gov\.br|pm\.go\.gov\.br|pcdf\.df\.gov\.br)/.test(link)) {
+    return <ShieldAlert className="w-8 h-8 text-blue-500" />;
+  }
   if (/stf|stj|decisão|justiça|súmula|habeas|absolvição/.test(t)) {
     return <Scale className="w-8 h-8 text-yellow-500" />;
   }
@@ -48,19 +60,36 @@ export const NewsFeed = () => {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetch(RSS_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.status === "ok" && data.items?.length) {
-          const now = Date.now();
-          const recent = data.items.filter((item: FeedItem) => {
+    const fetchFeed = async (url: string): Promise<FeedItem[]> => {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status === "ok" && data.items?.length) return data.items;
+      } catch {}
+      return [];
+    };
+
+    Promise.all([fetchFeed(RSS_TACTICAL), fetchFeed(RSS_OFFICIAL)])
+      .then(([tacticalItems, officialItems]) => {
+        const combined = [...tacticalItems, ...officialItems];
+
+        // Deduplicate by title
+        const seen = new Map<string, FeedItem>();
+        combined.forEach((item) => {
+          const key = item.title.toLowerCase().trim();
+          if (!seen.has(key)) seen.set(key, item);
+        });
+
+        const now = Date.now();
+        const recent = Array.from(seen.values())
+          .filter((item) => {
             const pubTime = new Date(item.pubDate).getTime();
             return now - pubTime <= SEVEN_DAYS_MS;
-          });
-          setItems(recent.slice(0, 10));
-        }
+          })
+          .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
+
+        setItems(recent.slice(0, 15));
       })
-      .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
 
@@ -102,7 +131,7 @@ export const NewsFeed = () => {
                   />
                 ) : null}
                 <span className={`fallback-icon ${imgSrc ? 'hidden' : ''}`}>
-                  {getFallbackIcon(item.title)}
+                  {getFallbackIcon(item.title, item.link)}
                 </span>
               </div>
 
