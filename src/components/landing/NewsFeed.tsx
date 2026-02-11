@@ -10,11 +10,14 @@ interface FeedItem {
   author: string;
 }
 
-const RSS_QUERY = encodeURIComponent(
-  '("Polícia Militar" OR "STJ" OR "Jurisprudência" OR "STF" OR "Rotam" OR "BOPE") AND ("Confronto" OR "Decisão" OR "Absolvição" OR "Tática" OR "Procedimento" OR "Abordagem" OR "Flagrante") -concurso -edital -inscrição -vagas -enem -vestibular -salário'
-);
+const GOOGLE_NEWS_URL =
+  'https://news.google.com/rss/search?q=' +
+  encodeURIComponent(
+    '("Polícia Militar" OR "STJ" OR "Jurisprudência" OR "STF" OR "Rotam" OR "BOPE") AND ("Confronto" OR "Decisão" OR "Absolvição" OR "Tática" OR "Procedimento" OR "Abordagem" OR "Flagrante") -concurso -edital -inscrição -vagas -enem -vestibular -salário'
+  ) +
+  '&hl=pt-BR&gl=BR&ceid=BR:pt-419';
 
-const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss/search?q=${RSS_QUERY}%26hl=pt-BR%26gl=BR%26ceid=BR:pt-419`;
+const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_NEWS_URL)}`;
 
 export const NewsFeed = () => {
   const [items, setItems] = useState<FeedItem[]>([]);
