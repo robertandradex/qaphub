@@ -6,6 +6,7 @@ import { FavoritesSection } from "@/components/landing/FavoritesSection";
 import { ShiftCalendarSection } from "@/components/landing/ShiftCalendarSection";
 import { WeeklyScaleWidget } from "@/components/landing/WeeklyScaleWidget";
 import { NewsFeed } from "@/components/landing/NewsFeed";
+import DailyDevotional from "@/components/landing/DailyDevotional";
 
 const Index = () => {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -28,11 +29,11 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-[#050505] to-[#050505] pointer-events-none" />
-      
+
       <Navigation />
-      
+
       <main className="relative pt-24 px-4 pb-12 max-w-xl mx-auto w-full flex flex-col gap-6">
-        
+
         <div className="flex flex-col items-center mb-4">
           <div className="h-1 w-12 bg-cyan-500/50 rounded-full mb-4"></div>
           <h1 className="text-2xl font-bold text-white tracking-widest uppercase glow-text">
@@ -46,14 +47,15 @@ const Index = () => {
         <WeeklyScaleWidget />
 
         <FavoritesSection onLinkClick={handleLinkClick} />
-        
-        <LinksAccordionSection 
+
+        <LinksAccordionSection
           openAccordion={openAccordion}
           toggleAccordion={toggleAccordion}
         />
 
         <ShiftCalendarSection />
 
+        <DailyDevotional />
         <NewsFeed />
 
       </main>
