@@ -5,14 +5,14 @@ import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@
 
 const getLinkUrl = (link: SiteLink) => {
   if (typeof window === 'undefined' || !navigator) return link.url;
-  
+
   const userAgent = navigator.userAgent || (navigator as any).vendor || (window as any).opera;
   const isAndroid = /android/i.test(userAgent);
   const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-  
+
   if (isAndroid && link.androidUrl) return link.androidUrl;
   if (isIOS && link.iosUrl) return link.iosUrl;
-  
+
   return link.url;
 };
 
@@ -23,26 +23,46 @@ interface FavoritesSectionProps {
 export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
   const [topLinks, setTopLinks] = useState<SiteLink[]>([]);
 
-  const loadFavorites = () => {
-    const clickHistory = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
-    const sortedLinkNames = Object.entries(clickHistory)
-      .sort(([, a], [, b]) => (b as number) - (a as number))
-      .slice(0, 6)
-      .map(([name]) => name);
-    
-    const allLinks = [...operationalLinks, ...administrativeLinks, ...trafficLinks];
-    const favorites = sortedLinkNames
-      .map(name => allLinks.find(link => link.name === name))
-      .filter((link): link is SiteLink => link !== undefined);
-
-    setTopLinks(favorites);
-  };
-
   useEffect(() => {
-    loadFavorites();
-    const handler = () => loadFavorites();
-    window.addEventListener('storage', handler);
-    return () => window.removeEventListener('storage', handler);
+    const updateFavorites = () => {
+      let customOperacional = operationalLinks;
+      let customAdmin = administrativeLinks;
+      let customTraffic = trafficLinks;
+
+      try {
+        const storedLinks = localStorage.getItem('qaphub_custom_links');
+        if (storedLinks) {
+          const parsed = JSON.parse(storedLinks);
+          customOperacional = parsed.operacional || operationalLinks;
+          customAdmin = parsed.administrativo || administrativeLinks;
+          customTraffic = parsed.transito || trafficLinks;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      const allLinks = [...customOperacional, ...customAdmin, ...customTraffic];
+
+      try {
+        const clicks = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
+        const sortedLinks = Object.entries(clicks)
+          .sort(([, a], [, b]) => (b as number) - (a as number))
+          .slice(0, 6)
+          .map(([name]) => name);
+
+        const favorites = sortedLinks
+          .map(name => allLinks.find(link => link.name === name))
+          .filter(Boolean) as SiteLink[];
+
+        setTopLinks(favorites);
+      } catch (e) {
+        console.error('Error loading favorites:', e);
+      }
+    };
+
+    updateFavorites();
+    window.addEventListener('storage', updateFavorites);
+    return () => window.removeEventListener('storage', updateFavorites);
   }, []);
 
   if (topLinks.length === 0) return null;
@@ -55,7 +75,7 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
           Frequentes
         </h3>
       </div>
-      
+
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {topLinks.map((link) => (
           <Button

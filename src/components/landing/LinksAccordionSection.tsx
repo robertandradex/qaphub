@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@/config/links";
@@ -18,21 +19,21 @@ const trackClick = (linkName: string) => {
 
 const getLinkUrl = (link: SiteLink) => {
   if (typeof window === 'undefined' || !navigator) return link.url;
-  
+
   const userAgent = navigator.userAgent || (navigator as any).vendor || (window as any).opera;
   const isAndroid = /android/i.test(userAgent);
   const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-  
+
   if (isAndroid && link.androidUrl) return link.androidUrl;
   if (isIOS && link.iosUrl) return link.iosUrl;
-  
+
   return link.url;
 };
 
 // Componente de Botão com Visual "Tech"
 const LinkButton = ({ link, className }: { link: SiteLink; className: string }) => {
   return (
-    <Button 
+    <Button
       className={`
         relative group overflow-hidden
         h-auto min-h-[72px] w-full
@@ -44,13 +45,13 @@ const LinkButton = ({ link, className }: { link: SiteLink; className: string }) 
         active:scale-[0.98]
         ${className}
       `}
-      asChild 
+      asChild
       onClick={() => trackClick(link.name)}
     >
       <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer">
         {/* Efeito de brilho lateral */}
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        
+
         <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors">
           {link.name}
         </span>
@@ -63,13 +64,40 @@ const LinkButton = ({ link, className }: { link: SiteLink; className: string }) 
 };
 
 export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksAccordionSectionProps) => {
-  
+  const [linksData, setLinksData] = useState({
+    operacional: operationalLinks,
+    administrativo: administrativeLinks,
+    transito: trafficLinks
+  });
+
+  useEffect(() => {
+    const loadLinks = () => {
+      const storedLinks = localStorage.getItem('qaphub_custom_links');
+      if (storedLinks) {
+        try {
+          const parsed = JSON.parse(storedLinks);
+          setLinksData({
+            operacional: parsed.operacional || operationalLinks,
+            administrativo: parsed.administrativo || administrativeLinks,
+            transito: parsed.transito || trafficLinks
+          });
+        } catch (e) {
+          console.error('Error parsing custom links', e);
+        }
+      }
+    };
+
+    loadLinks();
+    window.addEventListener('storage', loadLinks);
+    return () => window.removeEventListener('storage', loadLinks);
+  }, []);
+
   // Função para renderizar cada categoria com estilo unificado
   const renderCategory = (id: string, title: string, colorClass: string, links: SiteLink[]) => (
     <Collapsible key={id} open={openAccordion === id} onOpenChange={() => toggleAccordion(id)} className="w-full">
       <CollapsibleTrigger asChild>
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           className={`
             w-full justify-between h-16 px-6
             bg-[#0a0a0a] hover:bg-[#111]
@@ -84,12 +112,12 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
               {title}
             </span>
           </div>
-          <ChevronDown 
-            className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${openAccordion === id ? 'rotate-180 text-white' : ''}`} 
+          <ChevronDown
+            className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${openAccordion === id ? 'rotate-180 text-white' : ''}`}
           />
         </Button>
       </CollapsibleTrigger>
-      
+
       <CollapsibleContent className="pt-2 px-1 pb-4 animate-accordion-down">
         <div className="grid grid-cols-1 gap-2 mt-2">
           {links.map((link) => (
@@ -102,9 +130,9 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
 
   return (
     <div className="w-full flex flex-col gap-3">
-      {renderCategory('operacional', 'OPERACIONAL', 'bg-blue-500 text-blue-500', operationalLinks)}
-      {renderCategory('administrativo', 'ADMINISTRATIVO', 'bg-emerald-500 text-emerald-500', administrativeLinks)}
-      {renderCategory('transito', 'TRÂNSITO', 'bg-orange-500 text-orange-500', trafficLinks)}
+      {renderCategory('operacional', 'OPERACIONAL', 'bg-blue-500 text-blue-500', linksData.operacional)}
+      {renderCategory('administrativo', 'ADMINISTRATIVO', 'bg-emerald-500 text-emerald-500', linksData.administrativo)}
+      {renderCategory('transito', 'TRÂNSITO', 'bg-orange-500 text-orange-500', linksData.transito)}
     </div>
   );
 };
