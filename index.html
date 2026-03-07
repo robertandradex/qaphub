@@ -1,31 +1,41 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23020617'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E" />
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>QAP Hub | Painel Tático</title>
-    <meta name="description" content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://qaphub.vercel.app/" />
-    <meta property="og:title" content="QAP Hub | Painel Tático" />
-    <meta property="og:description" content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
-    <meta property="og:image" content="/preview-qaphub.png" />
+<head>
+  <script>
+    if (window.location.hostname.includes("lovable.app")) {
+      window.location.replace("https://qaphub.vercel.app" + window.location.pathname + window.location.search);
+    }
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23020617'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>QAP Hub | Painel Tático</title>
+  <meta name="description" content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://qaphub.vercel.app/" />
-    <meta name="twitter:title" content="QAP Hub | Painel Tático" />
-    <meta name="twitter:description" content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
-    <meta name="twitter:image" content="/preview-qaphub.png" />
-  </head>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://qaphub.vercel.app/" />
+  <meta property="og:title" content="QAP Hub | Painel Tático" />
+  <meta property="og:description"
+    content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
+  <meta property="og:image" content="/preview-qaphub.png" />
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://qaphub.vercel.app/" />
+  <meta name="twitter:title" content="QAP Hub | Painel Tático" />
+  <meta name="twitter:description"
+    content="Painel tático de acesso rápido aos sistemas. Sistema integrado para operações." />
+  <meta name="twitter:image" content="/preview-qaphub.png" />
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
