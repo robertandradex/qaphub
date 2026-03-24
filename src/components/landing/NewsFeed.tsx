@@ -16,7 +16,7 @@ interface FeedItem {
   enclosure?: { link?: string };
 }
 
-// ─── Filtragem e curadoria ────────────────────────────────────────────────────
+// ─── Filtragem ────────────────────────────────────────────────────────────────
 
 const BLOCK_TERMS = [
   "lote", "licitação", "licitacao", "aviso de edital",
@@ -26,21 +26,10 @@ const BLOCK_TERMS = [
   "assédio", "assedio", "certame", "gabarito", "convocação", "convocacao",
 ];
 
-/** Grandes portais que agregam credibilidade e alcance à notícia. */
-const TRUSTED_SOURCES = [
-  "g1.globo.com",
-  "metropoles.com",
-  "r7.com",
-  "uol.com.br",
-  "cnnbrasil.com.br",
-  "correiobraziliense.com.br",
-  "agenciabrasil.ebc.com.br",
-  "terra.com.br",
-  "folha.uol.com.br",
-  "estadao.com.br",
-];
-
-
+const isBlockedItem = (item: FeedItem): boolean => {
+  const haystack = (item.title + " " + (item.description || "")).toLowerCase();
+  return BLOCK_TERMS.some((term) => haystack.includes(term));
+};
 
 // ─── RSS URL ──────────────────────────────────────────────────────────────────
 
@@ -56,62 +45,6 @@ const QUERY_TACTICAL =
   '"PMDF" -concurso -edital -vagas -certame -gabarito -convocação';
 
 const RSS_TACTICAL = buildRssUrl(QUERY_TACTICAL);
-
-// ─── Algoritmo de Relevância ──────────────────────────────────────────────────
-
-/**
- * Pontua cada notícia por sinais de relevância operacional.
- * Score mais alto = aparece primeiro no feed.
- *
- * +30 — termos táticos de alta prioridade no título (PMDF, Gtop, Rotam, Bope)
- * +20 — fonte está na lista VIP de grandes portais
- * +15 — palavras de alto impacto no título (Prisão, Confronto, Operação…)
- * -50 — ruído administrativo (Licitação, Pensão, Edital…)
- */
-const calculateRelevance = (item: FeedItem): number => {
-  const t = item.title.toLowerCase();
-  const link = (item.link || "").toLowerCase();
-  let score = 0;
-
-  // +30: termos táticos
-  if (/pmdf|gtop|rotam|bope|pmgo/.test(t)) score += 30;
-
-  // +20: fonte VIP
-  if (TRUSTED_SOURCES.some((domain) => link.includes(domain))) score += 20;
-
-  // +15: palavras de alto impacto
-  if (/prisão|prisao|apreensão|apreensao|confronto|operação|operacao|flagrante|capturad/.test(t))
-    score += 15;
-
-  // −50: ruído administrativo (safety net além do filtro de bloqueio)
-  if (/licitação|licitacao|pensão|pensao|edital/.test(t)) score -= 50;
-
-  return score;
-};
-
-// ─── Curation helpers ─────────────────────────────────────────────────────────
-
-const isBlockedItem = (item: FeedItem): boolean => {
-  const haystack = (item.title + " " + (item.description || "")).toLowerCase();
-  return BLOCK_TERMS.some((term) => haystack.includes(term));
-};
-
-const jaccardSimilarity = (a: string, b: string): number => {
-  const setA = new Set(a.toLowerCase().split(/\s+/));
-  const setB = new Set(b.toLowerCase().split(/\s+/));
-  const intersection = new Set([...setA].filter((w) => setB.has(w)));
-  const union = new Set([...setA, ...setB]);
-  return union.size === 0 ? 1 : intersection.size / union.size;
-};
-
-const deduplicateFuzzy = (items: FeedItem[]): FeedItem[] => {
-  const kept: FeedItem[] = [];
-  for (const item of items) {
-    const isDuplicate = kept.some((k) => jaccardSimilarity(k.title, item.title) >= 0.8);
-    if (!isDuplicate) kept.push(item);
-  }
-  return kept;
-};
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 
@@ -136,19 +69,14 @@ export const NewsFeed = () => {
 
     fetchFeed(RSS_TACTICAL)
       .then((feedItems) => {
-
         const relevant = feedItems.filter((item) => !isBlockedItem(item));
 
-        const unique = deduplicateFuzzy(relevant);
+        // Ordenação cronológica decrescente (mais recentes primeiro)
+        relevant.sort(
+          (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
+        );
 
-        // Ordena por score de relevância (desc); data como desempate
-        unique.sort((a, b) => {
-          const scoreDiff = calculateRelevance(b) - calculateRelevance(a);
-          if (scoreDiff !== 0) return scoreDiff;
-          return new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime();
-        });
-
-        setItems(unique.slice(0, 10));
+        setItems(relevant.slice(0, 10));
       })
       .catch(() => { })
       .finally(() => setLoaded(true));
