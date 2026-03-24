@@ -29,6 +29,13 @@ export const operationalLinks: SiteLink[] = [
     url: "https://nexus.pm.df.gov.br/"
   },
   {
+    name: "SINESP +",
+    description: "Sistema de Consultas",
+    url: "https://play.google.com/store/apps/details?id=br.gov.sinespmais.mobile",
+    androidUrl: "https://play.google.com/store/apps/details?id=br.gov.sinespmais.mobile",
+    iosUrl: "https://apps.apple.com/br/app/sinesp/id6648793126"
+  },
+  {
     name: "SINESP-INFOSEG",
     description: "Sistema de consultas",
     url: "https://seguranca.sinesp.gov.br/sinesp-seguranca/login.jsf?goto=INFOSEG"
@@ -39,6 +46,11 @@ export const operationalLinks: SiteLink[] = [
     url: "https://play.google.com/store/apps/details?id=br.gov.sinesp.cidadao.android",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.sinesp.cidadao.android",
     iosUrl: "https://apps.apple.com/br/app/sinesp-cidad%C3%A3o/id768157962"
+  },
+  {
+    name: "CORTEX",
+    description: "Sistema Integrado de Consultas",
+    url: "https://sso.acesso.gov.br/login?client_id=cortex.mj.gov.br&authorization_id=18efff1689f"
   },
   {
     name: "AGENTE DE CAMPO",
@@ -181,6 +193,21 @@ export const administrativeLinks: SiteLink[] = [
     url: "https://sip.df.gov.br/sip/login.php?sigla_orgao_sistema=GDF&sigla_sistema=SEI&infra_url=L3NlaS8="
   },
   {
+    name: "Intranet",
+    description: "Portal Institucional",
+    url: "https://intranet.pmdf.df.gov.br/portal/"
+  },
+  {
+    name: "DEC VIRTUAL/ISCP",
+    description: "Plataforma de Ensino e Cursos Institucionais",
+    url: "https://virtual.iscp.edu.br/login/?lang=pt_br"
+  },
+  {
+    name: "Grupo de permutas Telegram",
+    description: "Grupo para permuta entre batalhões",
+    url: "https://t.me/joinchat/RpVem0pSQSBH95mE"
+  },
+  {
     name: "CÁLCULO DE REMUNERAÇÃO",
     description: "Cálculo de Remuneração de Militares",
     url: "https://militaresdf.com.br/"
@@ -219,6 +246,11 @@ export const administrativeLinks: SiteLink[] = [
     url: "https://www.pm.df.gov.br/saude/clinicas"
   },
   // --- FIM BLOCO SAÚDE ---
+  {
+    name: "Genesis Teste",
+    description: "Plataforma de Treinamento e Testes",
+    url: "https://novogenesis.pm.df.gov.br/default.aspx"
+  },
   {
     name: "DOCUMENTOS DIVERSOS",
     description: "Pasta com documentos diversos relativos ao serviço",
