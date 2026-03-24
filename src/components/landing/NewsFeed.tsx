@@ -42,7 +42,7 @@ const buildRssUrl = (query: string) => {
 };
 
 const QUERY_TACTICAL =
-  '"PMDF" -concurso -edital -vagas -certame -gabarito -convocação';
+  '(intext:"PMDF" OR intext:"Polícia Militar do DF" OR intext:"Polícia Militar do Distrito Federal") -concurso -edital -vagas -certame -gabarito -convocação';
 
 const RSS_TACTICAL = buildRssUrl(QUERY_TACTICAL);
 
