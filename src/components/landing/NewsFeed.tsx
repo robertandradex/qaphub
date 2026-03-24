@@ -40,7 +40,7 @@ const TRUSTED_SOURCES = [
   "estadao.com.br",
 ];
 
-const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+
 
 // ─── RSS URL ──────────────────────────────────────────────────────────────────
 
@@ -136,13 +136,8 @@ export const NewsFeed = () => {
 
     fetchFeed(RSS_TACTICAL)
       .then((feedItems) => {
-        const now = Date.now();
 
-        const relevant = feedItems.filter((item) => {
-          if (isBlockedItem(item)) return false;
-          const pubTime = new Date(item.pubDate).getTime();
-          return now - pubTime <= TEN_DAYS_MS;
-        });
+        const relevant = feedItems.filter((item) => !isBlockedItem(item));
 
         const unique = deduplicateFuzzy(relevant);
 
