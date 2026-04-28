@@ -8,6 +8,7 @@ import { WeeklyScaleWidget } from "@/components/landing/WeeklyScaleWidget";
 import { NewsFeed } from "@/components/landing/NewsFeed";
 import DailyDevotional from "@/components/landing/DailyDevotional";
 import { AnnouncementPopup } from "@/components/AnnouncementPopup";
+import { FeedbackModal } from "@/components/landing/FeedbackModal";
 
 const Index = () => {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -31,6 +32,7 @@ const Index = () => {
     <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-[#050505] to-[#050505] pointer-events-none" />
       <AnnouncementPopup />
+      <FeedbackModal />
 
       <Navigation />
 
