@@ -65,6 +65,11 @@ export const operationalLinks: SiteLink[] = [
     url: "https://portalbnmp.cnj.jus.br/"
   },
   {
+    name: "SINARM CAC",
+    description: "Consulta de validade e autenticidade de documentos (CR, CRAF e Guia de Trânsito)",
+    url: "https://servicos.pf.gov.br/sisgcorp-cliente-web-externo/#/valida"
+  },
+  {
     name: "MPDFT",
     description: "consulta de feitos",
     url: "https://www.mpdft.mp.br/transparencia/index.php?item=consultaFeitos"
