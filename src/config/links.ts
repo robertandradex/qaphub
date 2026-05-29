@@ -9,6 +9,20 @@ export type SiteLink = {
   icon?: LucideIcon;
 };
 
+// Tipo especial para sub-acordeões dentro de categorias
+export type AccordionGroup = {
+  type: "accordion";
+  id: string;
+  title: string;
+  subtitle: string;
+  links: SiteLink[];
+};
+
+export type LinkOrGroup = SiteLink | AccordionGroup;
+
+export const isAccordionGroup = (item: LinkOrGroup): item is AccordionGroup =>
+  (item as AccordionGroup).type === "accordion";
+
 // --- LISTA OPERACIONAL ---
 export const operationalLinks: SiteLink[] = [
   {
@@ -42,7 +56,7 @@ export const operationalLinks: SiteLink[] = [
   },
   {
     name: "SINESP CIDADÃO",
-    description: "aplicativo de consultas públicas",
+    description: "Aplicativo de consultas públicas",
     url: "https://play.google.com/store/apps/details?id=br.gov.sinesp.cidadao.android",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.sinesp.cidadao.android",
     iosUrl: "https://apps.apple.com/br/app/sinesp-cidad%C3%A3o/id768157962"
@@ -54,7 +68,7 @@ export const operationalLinks: SiteLink[] = [
   },
   {
     name: "AGENTE DE CAMPO",
-    description: "CAD Ocorrências",
+    description: "Sistema de consultas",
     url: "https://play.google.com/store/apps/details?id=br.gov.sinesp.agentedecampo",
     androidUrl: "https://play.google.com/store/apps/details?id=br.gov.sinesp.agentedecampo",
     iosUrl: "https://apps.apple.com/br/app/agente-de-campo/id1513040092"
@@ -65,39 +79,24 @@ export const operationalLinks: SiteLink[] = [
     url: "https://portalbnmp.cnj.jus.br/"
   },
   {
-    name: "SINARM CAC",
-    description: "Consulta de validade e autenticidade de documentos (CR, CRAF e Guia de Trânsito)",
-    url: "https://servicos.pf.gov.br/sisgcorp-cliente-web-externo/#/valida"
-  },
-  {
     name: "MPDFT",
-    description: "consulta de feitos",
+    description: "Consulta de procedimentos",
     url: "https://www.mpdft.mp.br/transparencia/index.php?item=consultaFeitos"
   },
   {
     name: "PJE / TJDFT",
-    description: "consulta pública pje",
-    url: "https://pjeconsultapublica.tjdft.jus.br/consultapublica/ConsultaPublica/listView.seam"
+    description: "Consulta pública de processos judiciais",
+    url: "https://pje-consultapublica.tjdft.jus.br/"
   },
   {
     name: "SEEU",
-    description: "sistema eletrônico de execução unificada",
+    description: "Consulta pública de processos judiciais",
     url: "https://seeuintegra.pje.jus.br/seeu/processo/consultaPublica.do?actionType=iniciar"
   },
   {
     name: "FORAGIDOS",
     description: "Sistema de consulta foragidos do sistema penitenciário do DF",
     url: "https://foragidos.policiapenal.df.gov.br/"
-  },
-  {
-    name: "MAPAS",
-    description: "Acesso à plataforma de georeferenciamento",
-    url: "https://mapas.pm.df.gov.br/"
-  },
-  {
-    name: "ATENDIMENTO 190",
-    description: "Histórico de ocorrências",
-    url: "https://atendimento190.pm.df.gov.br/"
   },
   {
     name: "IMEI (PCDF)",
@@ -117,18 +116,18 @@ export const operationalLinks: SiteLink[] = [
     iosUrl: "https://apps.apple.com/br/app/celular-seguro-br/id6468590483"
   },
   {
+    name: "SINARM CAC",
+    description: "Consulta de validade e autenticidade de documentos PF (CR, CRAF e Guia de trânsito)",
+    url: "https://servicos.pf.gov.br/sisgcorp-cliente-web-externo/#/valida"
+  },
+  {
     name: "PORTE DE ARMA (SINARM)",
-    description: "Autenticação de documentos relacionados a porte de arma",
+    description: "Autenticação de documentos relacionados a arma MJSP",
     url: "https://servicos.dpf.gov.br/sinarm-internet/faces/publico/confirmarAutenticidadeDocumento/confAutenticidade.seam"
   },
   {
-    name: "PORTE DE ARMA PF",
-    description: "consulta de autenticidade sinarm",
-    url: "https://servicos.dpf.gov.br/sinarminternet/faces/publico/confirmarAutenticidadeDocumento/confAutenticidade.seam"
-  },
-  {
-    name: "REGISTRO DE ARMA EB",
-    description: "validação sisgcorp exército",
+    name: "PORTE DE ARMA EB",
+    description: "Autenticação de documentos relacionados a arma EB",
     url: "https://sisgcorp.eb.mil.br/#/valida?codigo="
   },
   {
@@ -139,18 +138,18 @@ export const operationalLinks: SiteLink[] = [
     iosUrl: "https://apps.apple.com/br/app/vio-qr-seguro/id1218953994"
   },
   {
-    name: "CNPJ (REDESIM)",
+    name: "CONSULTA CNPJ GOVBR",
     description: "Consulta de CNPJs",
-    url: "https://www.gov.br/empresas-e-negocios/pt-br/redesim"
+    url: "https://consultacnpj.redesim.gov.br/"
   },
   {
     name: "TRANSPARÊNCIA GDF",
-    description: "portal da transparência df",
+    description: "Portal da transparência GDF",
     url: "https://www.transparencia.df.gov.br/#/servidores/orgao"
   },
   {
     name: "TRANSPARÊNCIA FEDERAL",
-    description: "portal da transparência gov federal",
+    description: "Portal da transparência gov federal",
     url: "https://portaldatransparencia.gov.br/servidores/orgao?ordenarPor=orgaoSuperiorLotacaoSIAPE&direcao=asc"
   },
   {
@@ -180,6 +179,25 @@ export const operationalLinks: SiteLink[] = [
   },
 ];
 
+// --- CERTIDÕES/NADA CONSTA (sub-grupo administrativo) ---
+export const certidoesLinks: SiteLink[] = [
+  {
+    name: "NADA CONSTA TJDFT",
+    description: "Certidão de nada consta TJDFT",
+    url: "https://cnc.tjdft.jus.br/"
+  },
+  {
+    name: "NADA CONSTA TRF1",
+    description: "Certidão de nada consta TRF1",
+    url: "https://sistemas.trf1.jus.br/certidao/#/solicitacao"
+  },
+  {
+    name: "NADA CONSTA DCC",
+    description: "Certidão de nada consta DCC",
+    url: "https://sgc.dcc.pm.df.gov.br/nadaconsta/emitirCertidao.faces"
+  },
+];
+
 // --- LISTA ADMINISTRATIVA ---
 export const administrativeLinks: SiteLink[] = [
   {
@@ -198,17 +216,18 @@ export const administrativeLinks: SiteLink[] = [
     url: "https://sip.df.gov.br/sip/login.php?sigla_orgao_sistema=GDF&sigla_sistema=SEI&infra_url=L3NlaS8="
   },
   {
-    name: "Intranet",
-    description: "Portal Institucional",
+    name: "INTRANET",
+    description: "Portal institucional",
     url: "https://intranet.pmdf.df.gov.br/portal/"
   },
+  // Certidões/Nada Consta é inserido como sub-acordeão aqui (tratado no componente)
   {
     name: "DEC VIRTUAL/ISCP",
     description: "Plataforma de Ensino e Cursos Institucionais",
     url: "https://virtual.iscp.edu.br/login/?lang=pt_br"
   },
   {
-    name: "Grupo de permutas Telegram",
+    name: "GRUPO DE PERMUTAS TELEGRAM",
     description: "Grupo para permuta entre batalhões",
     url: "https://t.me/joinchat/RpVem0pSQSBH95mE"
   },
@@ -231,28 +250,28 @@ export const administrativeLinks: SiteLink[] = [
     iosUrl: "https://apps.apple.com/br/app/pmdf-sa%C3%BAde/id6747361717"
   },
   {
-    name: "PORTAL SAÚDE - DSAP (site)",
+    name: "PORTAL SAÚDE - DSAP (SITE)",
     description: "Acesso via navegador Web",
     url: "https://portalsaudepmdf.pm.df.gov.br/"
   },
   {
-    name: "DSAP SAU (Whatsapp)",
+    name: "DSAP SAU (WHATSAPP)",
     description: "Atendimento via WhatsApp",
     url: "https://api.whatsapp.com/send/?phone=556131908072&text&type=phone_number&app_absent=0"
   },
   {
-    name: "DSAP BIENAL (somente ligação)",
+    name: "DSAP BIENAL (SOMENTE LIGAÇÃO)",
     description: "061 3190-1540",
     url: "tel:06131901540"
   },
   {
     name: "CLÍNICAS CREDENCIADAS",
-    description: "Lista de clínicas conveniadas à PMDF",
+    description: "Lista de clínicas conveniadas",
     url: "https://www.pm.df.gov.br/saude/clinicas"
   },
   // --- FIM BLOCO SAÚDE ---
   {
-    name: "Genesis Teste",
+    name: "GENESIS TESTE",
     description: "Plataforma de Treinamento e Testes",
     url: "https://novogenesis.pm.df.gov.br/default.aspx"
   },
@@ -260,7 +279,12 @@ export const administrativeLinks: SiteLink[] = [
     name: "DOCUMENTOS DIVERSOS",
     description: "Pasta com documentos diversos relativos ao serviço",
     url: "https://drive.google.com/drive/folders/1DocPcS12qo4NRxtr-ou07T-6NZ51aQK4?usp=drive_link"
-  }
+  },
+  {
+    name: "CONTATOS BATALHÕES",
+    description: "Contatos dos batalhões",
+    url: "#contatos-ro"
+  },
 ];
 
 // --- LISTA TRÂNSITO ---
@@ -280,14 +304,14 @@ export const trafficLinks: SiteLink[] = [
   { name: "MBFT", description: "Manual Brasileiro de Fiscalização de Trânsito", url: "https://play.google.com/store/apps/details?id=com.mbft" },
   {
     name: "DETRAN DF",
-    description: "aplicativo oficial detran-df",
+    description: "Aplicativo oficial Detran-DF",
     url: "https://play.google.com/store/apps/details?id=br.com.mesotec.detrandf",
     androidUrl: "https://play.google.com/store/apps/details?id=br.com.mesotec.detrandf",
     iosUrl: "https://apps.apple.com/br/app/detran-df/id1526746296"
   },
   {
     name: "DETRAN GO",
-    description: "consultar veículo, ipva e multas",
+    description: "Consultar veículo, IPVA e multas",
     url: "https://www.go.gov.br/servicos/servico/consultar-veiculo--ipvamultas-e-crlv",
     androidUrl: "https://play.google.com/store/apps/details?id=app.detran.go.gov.br.detran",
     iosUrl: "https://apps.apple.com/br/app/detran-go-on/id1246450732"

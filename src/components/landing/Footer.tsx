@@ -30,6 +30,9 @@ export const Footer = () => {
             Os dados inseridos nos links externos são de responsabilidade do usuário. 
             Não insira dados reais sensíveis em ferramentas de IA.
           </p>
+          <p className="text-[10px] text-neutral-600 font-mono tracking-wide mt-2">
+            Última atualização do sistema: 29/05/2026
+          </p>
         </div>
       </div>
     </footer>

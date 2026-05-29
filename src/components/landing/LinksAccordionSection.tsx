@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@/config/links";
+import { operationalLinks, administrativeLinks, trafficLinks, certidoesLinks, SiteLink } from "@/config/links";
 import { ChevronDown } from "lucide-react";
 import { RadioContactsModal } from "@/components/landing/RadioContactsModal";
 
@@ -32,7 +32,7 @@ const getLinkUrl = (link: SiteLink) => {
 };
 
 // Componente de Botão com Visual "Tech"
-const LinkButton = ({ link, className }: { link: SiteLink; className: string }) => {
+const LinkButton = ({ link, className }: { link: SiteLink; className?: string }) => {
   return (
     <Button
       className={`
@@ -44,7 +44,7 @@ const LinkButton = ({ link, className }: { link: SiteLink; className: string }) 
         border border-white/5 hover:border-white/20
         rounded-xl transition-all duration-300
         active:scale-[0.98]
-        ${className}
+        ${className ?? ""}
       `}
       asChild
       onClick={() => trackClick(link.name)}
@@ -53,14 +53,56 @@ const LinkButton = ({ link, className }: { link: SiteLink; className: string }) 
         {/* Efeito de brilho lateral */}
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-        <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors">
+        <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors uppercase">
           {link.name}
         </span>
-        <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400">
+        <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400 normal-case">
           {link.description}
         </span>
       </a>
     </Button>
+  );
+};
+
+// Sub-acordeão interno (Certidões/Nada Consta)
+const CertidoesAccordion = ({ links }: { links: SiteLink[] }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="w-full">
+      <button
+        onClick={() => setOpen(!open)}
+        className={`
+          w-full flex items-start justify-between gap-3
+          px-5 py-4 rounded-xl
+          bg-[#111] hover:bg-[#181818]
+          border border-white/8 hover:border-white/15
+          transition-all duration-300 text-left
+          ${open ? "border-emerald-500/20 bg-[#0e1a14]" : ""}
+        `}
+        aria-expanded={open}
+      >
+        <div className="flex flex-col gap-1 flex-1 min-w-0">
+          <span className="font-bold text-xs text-slate-100 tracking-widest uppercase">
+            CERTIDÕES/NADA CONSTA PARA PROMOÇÃO
+          </span>
+          <span className="text-[10px] text-slate-500 font-mono leading-snug normal-case">
+            Certidões e Nada Consta para: Aquisição de Arma de Fogo, Cursos/Agregações/Promoções na Carreira, Força Nacional/Missão de Paz da ONU, Licença Especial, Licença para Tratar de Interesse Particular, Pronasci, PTTC e Contratação por Tempo Determinado (CTD).
+          </span>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 text-slate-500 flex-shrink-0 mt-1 transition-transform duration-300 ${open ? "rotate-180 text-emerald-400" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div className="mt-2 flex flex-col gap-2 pl-2 animate-accordion-down">
+          {links.map((link) => (
+            <LinkButton key={link.name} link={link} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -123,9 +165,12 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
         <div className="grid grid-cols-1 gap-2 mt-2">
           {links.map((link) => (
             <React.Fragment key={link.name}>
-              <LinkButton link={link} className="" />
+              <LinkButton link={link} />
               {id === 'administrativo' && link.name === 'SVG' && (
                 <RadioContactsModal />
+              )}
+              {id === 'administrativo' && link.name === 'INTRANET' && (
+                <CertidoesAccordion links={certidoesLinks} />
               )}
             </React.Fragment>
           ))}

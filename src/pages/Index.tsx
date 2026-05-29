@@ -6,7 +6,7 @@ import { FavoritesSection } from "@/components/landing/FavoritesSection";
 import { ShiftCalendarSection } from "@/components/landing/ShiftCalendarSection";
 import { WeeklyScaleWidget } from "@/components/landing/WeeklyScaleWidget";
 import { NewsFeed } from "@/components/landing/NewsFeed";
-import DailyDevotional from "@/components/landing/DailyDevotional";
+
 import { AnnouncementPopup } from "@/components/AnnouncementPopup";
 import { FeedbackModal } from "@/components/landing/FeedbackModal";
 
@@ -59,7 +59,7 @@ const Index = () => {
 
         <ShiftCalendarSection />
 
-        <DailyDevotional />
+
         <NewsFeed />
 
       </main>
