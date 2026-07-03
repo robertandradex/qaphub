@@ -169,7 +169,7 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
               {id === 'administrativo' && link.name === 'SVG' && (
                 <RadioContactsModal />
               )}
-              {id === 'administrativo' && link.name === 'INTRANET' && (
+              {id === 'administrativo' && link.name === 'REDEFINI\u00c7\u00c3O DE SENHA' && (
                 <CertidoesAccordion links={certidoesLinks} />
               )}
             </React.Fragment>

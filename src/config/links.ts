@@ -79,6 +79,11 @@ export const operationalLinks: SiteLink[] = [
     url: "https://portalbnmp.cnj.jus.br/"
   },
   {
+    name: "GRUPO TELEGRAM - MANDADOS DE PRISÃO",
+    description: "Canal de divulgação de MPs em aberto.",
+    url: "https://t.me/+ZizR-MpmFOI2N2Mx"
+  },
+  {
     name: "MPDFT",
     description: "Consulta de procedimentos",
     url: "https://www.mpdft.mp.br/transparencia/index.php?item=consultaFeitos"
@@ -219,6 +224,11 @@ export const administrativeLinks: SiteLink[] = [
     name: "INTRANET",
     description: "Portal institucional",
     url: "https://intranet.pmdf.df.gov.br/portal/"
+  },
+  {
+    name: "REDEFINIÇÃO DE SENHA",
+    description: "Recuperação de acesso aos sistemas corporativos",
+    url: "https://id.pm.df.gov.br/forgot-password"
   },
   // Certidões/Nada Consta é inserido como sub-acordeão aqui (tratado no componente)
   {
