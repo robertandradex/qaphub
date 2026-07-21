@@ -201,45 +201,41 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
               id={`checklist-card-${proc.id}`}
               onClick={() => onSelect(proc)}
               className={`
-                group flex flex-col items-start gap-2.5 p-4 text-left
+                group flex flex-col items-center justify-center gap-3 p-4 text-center
                 bg-[#0d0d0d] hover:bg-[#161616]
                 border ${hasProgress ? c.border : 'border-white/5 hover:border-white/12'}
                 rounded-xl transition-all duration-200 active:scale-[0.96]
                 ${isComplete ? 'shadow-[0_0_16px_rgba(34,197,94,0.07)]' : ''}
               `}
             >
-              {/* Icon row */}
-              <div className="flex items-center justify-between w-full">
+              {/* Icon + badge overlay */}
+              <div className="relative flex-shrink-0">
                 <div className={`
-                  flex items-center justify-center w-9 h-9 rounded-lg
+                  flex items-center justify-center w-12 h-12 rounded-xl
                   ${hasProgress ? c.iconBg : 'bg-white/5 group-hover:bg-white/8'}
                   border ${hasProgress ? c.border : 'border-white/8'}
                   transition-all duration-200
                 `}>
                   <ProcIcon
-                    size={18}
+                    size={22}
                     className={`${hasProgress ? c.text : 'text-slate-500 group-hover:text-slate-400'} transition-colors`}
                   />
                 </div>
-
-                {/* Badges */}
-                <div className="flex flex-col items-end gap-1">
-                  {isComplete && (
-                    <span className="text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full">
-                      ✓ OK
-                    </span>
-                  )}
-                  {uses > 1 && !isComplete && (
-                    <span className="text-[9px] text-slate-600 font-mono">
-                      #{uses}
-                    </span>
-                  )}
-                </div>
+                {isComplete && (
+                  <span className="absolute -top-1.5 -right-1.5 text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1 py-0.5 rounded-full leading-none">
+                    ✓
+                  </span>
+                )}
+                {uses > 1 && !isComplete && (
+                  <span className="absolute -top-1.5 -right-1.5 text-[9px] text-slate-500 font-mono bg-slate-800 border border-white/10 px-1 py-0.5 rounded-full leading-none">
+                    {uses}×
+                  </span>
+                )}
               </div>
 
               {/* Title */}
               <span className={`
-                text-[11px] font-bold uppercase leading-tight
+                text-[11px] font-bold uppercase leading-snug text-center
                 ${hasProgress ? c.text : 'text-slate-300 group-hover:text-slate-100'}
                 transition-colors
               `}>
