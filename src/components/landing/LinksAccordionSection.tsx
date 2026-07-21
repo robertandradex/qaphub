@@ -32,7 +32,7 @@ const getLinkUrl = (link: SiteLink) => {
   return link.url;
 };
 
-// Componente de Botão com Visual "Tech"
+// ─── LinkButton ────────────────────────────────────────────────────────────────
 const LinkButton = ({ link, className }: { link: SiteLink; className?: string }) => {
   return (
     <Button
@@ -65,7 +65,7 @@ const LinkButton = ({ link, className }: { link: SiteLink; className?: string })
   );
 };
 
-// Sub-acordeão interno (Certidões/Nada Consta)
+// ─── CertidoesAccordion ────────────────────────────────────────────────────────
 const CertidoesAccordion = ({ links }: { links: SiteLink[] }) => {
   const [open, setOpen] = useState(false);
 
@@ -107,6 +107,26 @@ const CertidoesAccordion = ({ links }: { links: SiteLink[] }) => {
   );
 };
 
+// ─── Links list renderer (shared between mobile and desktop) ───────────────────
+const CategoryLinks = ({ id, links }: { id: string; links: SiteLink[] }) => (
+  <div className="grid grid-cols-1 gap-2">
+    {id === 'operacional' && <ChecklistOperacional />}
+
+    {links.map((link) => (
+      <React.Fragment key={link.name}>
+        <LinkButton link={link} />
+        {id === 'administrativo' && link.name === 'SVG' && (
+          <RadioContactsModal />
+        )}
+        {id === 'administrativo' && link.name === 'REDEFINIÇÃO DE SENHA' && (
+          <CertidoesAccordion links={certidoesLinks} />
+        )}
+      </React.Fragment>
+    ))}
+  </div>
+);
+
+// ─── Main component ────────────────────────────────────────────────────────────
 export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksAccordionSectionProps) => {
   const [linksData, setLinksData] = useState({
     operacional: operationalLinks,
@@ -136,8 +156,8 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
     return () => window.removeEventListener('storage', loadLinks);
   }, []);
 
-  // Função para renderizar cada categoria com estilo unificado
-  const renderCategory = (id: string, title: string, colorClass: string, links: SiteLink[]) => (
+  // ── Mobile: accordion (hidden on lg+) ──────────────────────────────────────
+  const renderMobileCategory = (id: string, title: string, colorClass: string, links: SiteLink[]) => (
     <Collapsible key={id} open={openAccordion === id} onOpenChange={() => toggleAccordion(id)} className="w-full">
       <CollapsibleTrigger asChild>
         <Button
@@ -163,31 +183,58 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
       </CollapsibleTrigger>
 
       <CollapsibleContent className="pt-2 px-1 pb-4 animate-accordion-down">
-        <div className="grid grid-cols-1 gap-2 mt-2">
-          {/* Procedimentos Operacionais: primeiro item interativo da aba Operacional */}
-          {id === 'operacional' && <ChecklistOperacional />}
-
-          {links.map((link) => (
-            <React.Fragment key={link.name}>
-              <LinkButton link={link} />
-              {id === 'administrativo' && link.name === 'SVG' && (
-                <RadioContactsModal />
-              )}
-              {id === 'administrativo' && link.name === 'REDEFINI\u00c7\u00c3O DE SENHA' && (
-                <CertidoesAccordion links={certidoesLinks} />
-              )}
-            </React.Fragment>
-          ))}
-        </div>
+        <CategoryLinks id={id} links={links} />
       </CollapsibleContent>
     </Collapsible>
   );
 
-  return (
-    <div className="w-full flex flex-col gap-3">
-      {renderCategory('operacional', 'OPERACIONAL', 'bg-blue-500 text-blue-500', linksData.operacional)}
-      {renderCategory('administrativo', 'ADMINISTRATIVO', 'bg-emerald-500 text-emerald-500', linksData.administrativo)}
-      {renderCategory('transito', 'TRÂNSITO', 'bg-orange-500 text-orange-500', linksData.transito)}
+  // ── Desktop: bento card (hidden below lg) ──────────────────────────────────
+  const renderDesktopCategory = (id: string, title: string, colorClass: string, accentClass: string, links: SiteLink[]) => (
+    <div key={id} className="bg-[#080808] border border-white/5 rounded-2xl flex flex-col overflow-hidden">
+      {/* Category header */}
+      <div className={`flex items-center gap-3 px-5 py-4 border-b border-white/5 bg-gradient-to-r from-[#0d0d0d] to-transparent`}>
+        <div className={`w-2 h-2 rounded-full ${colorClass} shadow-[0_0_10px_currentColor] flex-shrink-0`} />
+        <span className="text-xs font-bold tracking-widest text-slate-200 uppercase flex-1">
+          {title}
+        </span>
+        <span className={`text-[9px] font-mono ${accentClass} bg-white/5 px-2 py-0.5 rounded-full`}>
+          {links.length} links
+        </span>
+      </div>
+
+      {/* Links list — scrollable if very long */}
+      <div className="flex-1 overflow-y-auto p-3 max-h-[70vh]">
+        <CategoryLinks id={id} links={links} />
+      </div>
     </div>
+  );
+
+  const categories: Array<{ id: string; title: string; colorClass: string; accentClass: string; links: SiteLink[] }> = [
+    { id: 'operacional',    title: 'OPERACIONAL',    colorClass: 'bg-blue-500 text-blue-500',    accentClass: 'text-blue-400',    links: linksData.operacional    },
+    { id: 'administrativo', title: 'ADMINISTRATIVO', colorClass: 'bg-emerald-500 text-emerald-500', accentClass: 'text-emerald-400', links: linksData.administrativo },
+    { id: 'transito',       title: 'TRÂNSITO',       colorClass: 'bg-orange-500 text-orange-500', accentClass: 'text-orange-400', links: linksData.transito       },
+  ];
+
+  return (
+    <>
+      {/* ── Mobile & tablet: accordion (hidden on lg+) ──────────────────── */}
+      <div className="lg:hidden w-full flex flex-col gap-3">
+        {categories.map(c => renderMobileCategory(c.id, c.title, c.colorClass, c.links))}
+      </div>
+
+      {/* ── Desktop: bento box dashboard (shown from lg+) ───────────────── */}
+      <div className="hidden lg:grid lg:grid-cols-2 lg:gap-4 w-full">
+        {/* Operacional (col 1, row 1-2) */}
+        {renderDesktopCategory('operacional', 'OPERACIONAL', 'bg-blue-500 text-blue-500', 'text-blue-400', linksData.operacional)}
+
+        {/* Administrativo (col 2, row 1) */}
+        {renderDesktopCategory('administrativo', 'ADMINISTRATIVO', 'bg-emerald-500 text-emerald-500', 'text-emerald-400', linksData.administrativo)}
+
+        {/* Trânsito (col 1, row 3 — spans 2 cols for visual balance) */}
+        <div className="lg:col-span-2">
+          {renderDesktopCategory('transito', 'TRÂNSITO', 'bg-orange-500 text-orange-500', 'text-orange-400', linksData.transito)}
+        </div>
+      </div>
+    </>
   );
 };

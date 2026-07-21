@@ -76,7 +76,7 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
         </h3>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         {topLinks.map((link) => (
           <Button
             key={link.name}
@@ -84,7 +84,7 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
             asChild
           >
             <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer" className="w-full" onClick={() => onLinkClick?.(link.name)}>
-              <span className="font-bold text-xs text-cyan-100 mb-1 block w-full truncate">
+              <span className="font-bold text-xs text-cyan-100 mb-1 block w-full">
                 {link.name}
               </span>
               <span className="text-[10px] text-slate-500 font-mono line-clamp-2 w-full">

@@ -36,7 +36,7 @@ const Index = () => {
 
       <Navigation />
 
-      <main className="relative pt-24 px-4 pb-12 max-w-xl mx-auto w-full flex flex-col gap-6">
+      <main className="relative pt-24 px-4 pb-12 max-w-xl lg:max-w-5xl mx-auto w-full flex flex-col gap-6">
 
         <div className="flex flex-col items-center mb-4">
           <div className="h-1 w-12 bg-cyan-500/50 rounded-full mb-4"></div>
