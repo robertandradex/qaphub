@@ -1,30 +1,74 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import {
+  LucideIcon,
+  ArrowLeft, X, Copy, Trash2, ClipboardList, Check,
+  AlertTriangle,
+  // Procedure icons
+  Siren,
+  ShieldAlert,
+  Zap,
+  HeartPulse,
+  Volume2,
+  Car,
+  Ambulance,
+  Gauge,
+  Package,
+  Shield,
+  Hammer,
+  Pill,
+  Leaf,
+  Crosshair,
+  AlertOctagon,
+  Lock,
+  Truck,
+} from 'lucide-react';
 import { procedimentos, Procedure, ProcedureItem, ItemState } from '@/data/procedimentos';
-import { ArrowLeft, X, Copy, Trash2, ClipboardList, Check } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types & Constants
 // ─────────────────────────────────────────────────────────────────────────────
 
 const STORAGE_KEY = 'qaphub_procedimentos_v1';
+const USAGE_KEY   = 'qaphub_proc_usage_v1';
+
 type ChecklistState = Record<string, Record<string, ItemState>>;
+type UsageCount     = Record<string, number>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Icon map — one Lucide icon per procedure ID
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PROCEDURE_ICONS: Record<string, LucideIcon> = {
+  'maria-da-penha':     Siren,
+  'ameaca':             ShieldAlert,
+  'vias-de-fato':       Zap,
+  'lesao-corporal':     HeartPulse,
+  'perturbacao-sossego':Volume2,
+  'acidente-sem-vitima':Car,
+  'acidente-com-vitima':Ambulance,
+  'embriaguez-volante': Gauge,
+  'furto':              Package,
+  'roubo':              Shield,
+  'dano':               Hammer,
+  'trafico-drogas':     Pill,
+  'posse-drogas':       Leaf,
+  'porte-ilegal-arma':  Crosshair,
+  'homicidio':          AlertOctagon,
+  'mandado-prisao':     Lock,
+  'apreensao-veiculo':  Truck,
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Persistence helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-const loadState = (): ChecklistState => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-  } catch {
-    return {};
-  }
+const loadJSON = <T extends object>(key: string, fallback: T): T => {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
+  catch { return fallback; }
 };
 
-const persistState = (state: ChecklistState) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch { /* quota exceeded – fail silently */ }
+const saveJSON = (key: string, value: unknown) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota */ }
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,7 +78,7 @@ const persistState = (state: ChecklistState) => {
 const stateSymbol = (s: ItemState) =>
   s === 'done' ? '✅' : s === 'na' ? '❌' : '☐';
 
-/** Split *bold* markers for display */
+/** Render *bold* markers as <strong> */
 const parseBold = (text: string): React.ReactNode[] =>
   text.split(/(\*[^*]+\*)/g).map((part, i) =>
     part.startsWith('*') && part.endsWith('*') && part.length > 2
@@ -63,51 +107,63 @@ const formatProcedureText = (
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Color map (Tailwind safe-list via string map)
+// Color map
 // ─────────────────────────────────────────────────────────────────────────────
 
-const colorMap: Record<string, { border: string; bg: string; text: string; bar: string }> = {
-  rose:   { border: 'border-rose-500/30',   bg: 'bg-rose-500/10',   text: 'text-rose-400',   bar: 'from-rose-500 to-pink-400' },
-  amber:  { border: 'border-amber-500/30',  bg: 'bg-amber-500/10',  text: 'text-amber-400',  bar: 'from-amber-500 to-yellow-400' },
-  orange: { border: 'border-orange-500/30', bg: 'bg-orange-500/10', text: 'text-orange-400', bar: 'from-orange-500 to-amber-400' },
-  red:    { border: 'border-red-500/30',    bg: 'bg-red-500/10',    text: 'text-red-400',    bar: 'from-red-500 to-rose-400' },
-  yellow: { border: 'border-yellow-500/30', bg: 'bg-yellow-500/10', text: 'text-yellow-400', bar: 'from-yellow-500 to-amber-400' },
-  sky:    { border: 'border-sky-500/30',    bg: 'bg-sky-500/10',    text: 'text-sky-400',    bar: 'from-sky-500 to-cyan-400' },
-  purple: { border: 'border-purple-500/30', bg: 'bg-purple-500/10', text: 'text-purple-400', bar: 'from-purple-500 to-violet-400' },
-  violet: { border: 'border-violet-500/30', bg: 'bg-violet-500/10', text: 'text-violet-400', bar: 'from-violet-500 to-purple-400' },
-  green:  { border: 'border-green-500/30',  bg: 'bg-green-500/10',  text: 'text-green-400',  bar: 'from-green-500 to-emerald-400' },
-  blue:   { border: 'border-blue-500/30',   bg: 'bg-blue-500/10',   text: 'text-blue-400',   bar: 'from-blue-500 to-cyan-400' },
-  cyan:   { border: 'border-cyan-500/30',   bg: 'bg-cyan-500/10',   text: 'text-cyan-400',   bar: 'from-cyan-500 to-sky-400' },
-  slate:  { border: 'border-slate-500/30',  bg: 'bg-slate-500/10',  text: 'text-slate-400',  bar: 'from-slate-500 to-zinc-400' },
-  zinc:   { border: 'border-zinc-500/30',   bg: 'bg-zinc-500/10',   text: 'text-zinc-400',   bar: 'from-zinc-500 to-slate-400' },
+const colorMap: Record<string, {
+  border: string; bg: string; text: string;
+  bar: string; iconBg: string;
+}> = {
+  rose:   { border: 'border-rose-500/30',   bg: 'bg-rose-500/10',   text: 'text-rose-400',   bar: 'from-rose-500 to-pink-400',     iconBg: 'bg-rose-500/15'   },
+  amber:  { border: 'border-amber-500/30',  bg: 'bg-amber-500/10',  text: 'text-amber-400',  bar: 'from-amber-500 to-yellow-400',  iconBg: 'bg-amber-500/15'  },
+  orange: { border: 'border-orange-500/30', bg: 'bg-orange-500/10', text: 'text-orange-400', bar: 'from-orange-500 to-amber-400',  iconBg: 'bg-orange-500/15' },
+  red:    { border: 'border-red-500/30',    bg: 'bg-red-500/10',    text: 'text-red-400',    bar: 'from-red-500 to-rose-400',      iconBg: 'bg-red-500/15'    },
+  yellow: { border: 'border-yellow-500/30', bg: 'bg-yellow-500/10', text: 'text-yellow-400', bar: 'from-yellow-500 to-amber-400',  iconBg: 'bg-yellow-500/15' },
+  sky:    { border: 'border-sky-500/30',    bg: 'bg-sky-500/10',    text: 'text-sky-400',    bar: 'from-sky-500 to-cyan-400',      iconBg: 'bg-sky-500/15'    },
+  purple: { border: 'border-purple-500/30', bg: 'bg-purple-500/10', text: 'text-purple-400', bar: 'from-purple-500 to-violet-400', iconBg: 'bg-purple-500/15' },
+  violet: { border: 'border-violet-500/30', bg: 'bg-violet-500/10', text: 'text-violet-400', bar: 'from-violet-500 to-purple-400', iconBg: 'bg-violet-500/15' },
+  green:  { border: 'border-green-500/30',  bg: 'bg-green-500/10',  text: 'text-green-400',  bar: 'from-green-500 to-emerald-400', iconBg: 'bg-green-500/15'  },
+  blue:   { border: 'border-blue-500/30',   bg: 'bg-blue-500/10',   text: 'text-blue-400',   bar: 'from-blue-500 to-cyan-400',     iconBg: 'bg-blue-500/15'   },
+  cyan:   { border: 'border-cyan-500/30',   bg: 'bg-cyan-500/10',   text: 'text-cyan-400',   bar: 'from-cyan-500 to-sky-400',      iconBg: 'bg-cyan-500/15'   },
+  slate:  { border: 'border-slate-500/30',  bg: 'bg-slate-500/10',  text: 'text-slate-400',  bar: 'from-slate-500 to-zinc-400',    iconBg: 'bg-slate-500/15'  },
+  zinc:   { border: 'border-zinc-500/30',   bg: 'bg-zinc-500/10',   text: 'text-zinc-400',   bar: 'from-zinc-500 to-slate-400',    iconBg: 'bg-zinc-500/15'   },
 };
 
 const getColor = (c: string) => colorMap[c] ?? colorMap['blue'];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Sub-component: Procedure Grid (list of all procedures)
+// Sub-component: Procedure Grid
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface ProcedureGridProps {
+  sorted: Procedure[];
+  usageCount: UsageCount;
   checklistState: ChecklistState;
   onSelect: (p: Procedure) => void;
   onCopyAll: () => void;
   copyAllDone: boolean;
 }
 
-const ProcedureGrid: React.FC<ProcedureGridProps> = ({ checklistState, onSelect, onCopyAll, copyAllDone }) => {
+const ProcedureGrid: React.FC<ProcedureGridProps> = ({
+  sorted, usageCount, checklistState, onSelect, onCopyAll, copyAllDone
+}) => {
   const getProgressSummary = (p: Procedure) => {
     const s = checklistState[p.id] || {};
     const checkItems = p.items.filter(i => i.type === 'check');
-    const naCount = checkItems.filter(i => (s[i.id] || 'pending') === 'na').length;
+    const naCount   = checkItems.filter(i => (s[i.id] || 'pending') === 'na').length;
     const doneCount = checkItems.filter(i => (s[i.id] || 'pending') === 'done').length;
     const totalValid = checkItems.length - naCount;
-    return { done: doneCount, total: checkItems.length, totalValid, percent: totalValid === 0 ? 0 : doneCount / totalValid };
+    return {
+      done: doneCount,
+      total: checkItems.length,
+      totalValid,
+      percent: totalValid === 0 ? 0 : doneCount / totalValid,
+    };
   };
 
   return (
     <div className="flex-1 overflow-y-auto overscroll-contain">
-      {/* Copy All button */}
+      {/* Copy All */}
       <div className="px-4 pt-4 pb-3">
         <button
           id="checklist-copy-all-btn"
@@ -122,21 +178,22 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({ checklistState, onSelect,
         >
           {copyAllDone
             ? <><Check className="w-4 h-4" /> Copiado com sucesso!</>
-            : <><Copy className="w-4 h-4" /> Copiar Todos os Procedimentos</>
-          }
+            : <><Copy className="w-4 h-4" /> Copiar Todos os Procedimentos</>}
         </button>
         <p className="text-[10px] text-slate-600 text-center mt-1.5 font-mono">
           Copia todos no formato padrão (pendente)
         </p>
       </div>
 
-      {/* Grid */}
+      {/* Cards */}
       <div className="px-4 pb-8 grid grid-cols-2 gap-2.5">
-        {procedimentos.map(proc => {
+        {sorted.map(proc => {
           const { done, totalValid, percent } = getProgressSummary(proc);
           const c = getColor(proc.color);
           const hasProgress = done > 0;
-          const isComplete = totalValid > 0 && done === totalValid;
+          const isComplete  = totalValid > 0 && done === totalValid;
+          const ProcIcon    = PROCEDURE_ICONS[proc.id] ?? ClipboardList;
+          const uses        = usageCount[proc.id] || 0;
 
           return (
             <button
@@ -144,28 +201,54 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({ checklistState, onSelect,
               id={`checklist-card-${proc.id}`}
               onClick={() => onSelect(proc)}
               className={`
-                group flex flex-col items-start gap-2 p-4 text-left
+                group flex flex-col items-start gap-2.5 p-4 text-left
                 bg-[#0d0d0d] hover:bg-[#161616]
                 border ${hasProgress ? c.border : 'border-white/5 hover:border-white/12'}
-                rounded-xl transition-all duration-200
-                active:scale-[0.96]
-                ${isComplete ? 'shadow-[0_0_12px_rgba(34,197,94,0.08)]' : ''}
+                rounded-xl transition-all duration-200 active:scale-[0.96]
+                ${isComplete ? 'shadow-[0_0_16px_rgba(34,197,94,0.07)]' : ''}
               `}
             >
-              <div className="flex items-start justify-between w-full gap-1">
-                <span className="text-xl leading-none">{proc.emoji}</span>
-                {isComplete && (
-                  <span className="text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full">
-                    ✓ OK
-                  </span>
-                )}
+              {/* Icon row */}
+              <div className="flex items-center justify-between w-full">
+                <div className={`
+                  flex items-center justify-center w-9 h-9 rounded-lg
+                  ${hasProgress ? c.iconBg : 'bg-white/5 group-hover:bg-white/8'}
+                  border ${hasProgress ? c.border : 'border-white/8'}
+                  transition-all duration-200
+                `}>
+                  <ProcIcon
+                    size={18}
+                    className={`${hasProgress ? c.text : 'text-slate-500 group-hover:text-slate-400'} transition-colors`}
+                  />
+                </div>
+
+                {/* Badges */}
+                <div className="flex flex-col items-end gap-1">
+                  {isComplete && (
+                    <span className="text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full">
+                      ✓ OK
+                    </span>
+                  )}
+                  {uses > 1 && !isComplete && (
+                    <span className="text-[9px] text-slate-600 font-mono">
+                      #{uses}
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className={`text-[11px] font-bold uppercase leading-tight ${hasProgress ? c.text : 'text-slate-300 group-hover:text-slate-100'} transition-colors`}>
+
+              {/* Title */}
+              <span className={`
+                text-[11px] font-bold uppercase leading-tight
+                ${hasProgress ? c.text : 'text-slate-300 group-hover:text-slate-100'}
+                transition-colors
+              `}>
                 {proc.title}
               </span>
 
+              {/* Progress bar */}
               {hasProgress && (
-                <div className="w-full mt-1">
+                <div className="w-full">
                   <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full bg-gradient-to-r ${isComplete ? 'from-emerald-500 to-green-400' : c.bar} transition-all duration-500`}
@@ -186,6 +269,45 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({ checklistState, onSelect,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Sub-component: Static item renderers
+// ─────────────────────────────────────────────────────────────────────────────
+
+const StaticItem: React.FC<{ item: ProcedureItem }> = ({ item }) => {
+  const text = item.text;
+
+  // OBS block — tactical alert callout
+  if (text.startsWith('OBS.:')) {
+    return (
+      <div className="mx-1 my-2.5 flex gap-3 px-4 py-3 rounded-xl bg-amber-900/20 border-l-4 border-amber-500">
+        <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" aria-hidden />
+        <p className="text-[12px] text-amber-200/90 leading-snug font-medium">
+          <span className="font-bold text-amber-300">OBS.:</span>
+          {text.replace(/^OBS\.:/, '')}
+        </p>
+      </div>
+    );
+  }
+
+  // Bullet point note
+  if (text.startsWith('•')) {
+    return (
+      <div className="mx-1 my-1 px-3 py-2 rounded-lg bg-slate-900/50 border-l-2 border-slate-600/50">
+        <p className="text-[11px] text-slate-400 font-mono leading-snug">{text}</p>
+      </div>
+    );
+  }
+
+  // Sub-header (NO LOCAL:, NA DP:, EM CASO DE FLAGRANTE:, etc.)
+  return (
+    <div className="mx-1 my-2 px-3 py-2 rounded-lg bg-blue-500/5 border-l-2 border-blue-500/40">
+      <p className="text-[11px] text-blue-300/80 font-bold font-mono leading-snug uppercase tracking-wide">
+        {text}
+      </p>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Sub-component: Checklist Item Row
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -198,30 +320,20 @@ interface ItemRowProps {
 
 const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
   const isDone = state === 'done';
-  const isNA = state === 'na';
+  const isNA   = state === 'na';
 
-  if (item.type === 'static') {
-    const isSubHeader = !item.text.startsWith('OBS.:') && !item.text.startsWith('•');
-    return (
-      <div className={`mx-1 my-2 px-3 py-2 rounded-lg ${isSubHeader ? 'bg-white/3 border-l-2 border-blue-500/40' : 'border-l-2 border-slate-700/50'}`}>
-        <p className={`text-[11px] font-mono leading-snug ${isSubHeader ? 'text-blue-300/80 font-semibold uppercase tracking-wide' : 'text-slate-500'}`}>
-          {item.text}
-        </p>
-      </div>
-    );
-  }
+  if (item.type === 'static') return <StaticItem item={item} />;
 
   return (
     <div
       className={`
         flex items-center gap-2.5 px-3 py-3 rounded-xl border
-        transition-all duration-200 mx-0
+        transition-all duration-200
         ${isDone
           ? 'bg-emerald-500/5 border-emerald-500/15'
           : isNA
           ? 'bg-slate-900/40 border-slate-700/20'
-          : 'bg-[#101010] border-white/5 hover:border-white/10'
-        }
+          : 'bg-[#101010] border-white/5 hover:border-white/10'}
       `}
     >
       {/* Check button */}
@@ -247,17 +359,13 @@ const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
       <span
         className={`
           flex-1 text-[13px] leading-snug transition-all duration-200
-          ${isNA
-            ? 'line-through text-slate-600'
-            : isDone
-            ? 'text-slate-400'
-            : 'text-slate-200'}
+          ${isNA ? 'line-through text-slate-600' : isDone ? 'text-slate-400' : 'text-slate-200'}
         `}
       >
         {parseBold(item.text)}
       </span>
 
-      {/* NA button */}
+      {/* N/A button */}
       <button
         id={`item-na-${item.id}`}
         onClick={onNA}
@@ -294,27 +402,39 @@ interface ProcedureViewProps {
 }
 
 const ProcedureView: React.FC<ProcedureViewProps> = ({
-  procedure, stateMap, onCheck, onNA, onClear, onCopy, copyDone
+  procedure, stateMap, onCheck, onNA, onClear, onCopy, copyDone,
 }) => {
   const checkItems = procedure.items.filter(i => i.type === 'check');
-  const naCount = checkItems.filter(i => (stateMap[i.id] || 'pending') === 'na').length;
-  const doneCount = checkItems.filter(i => (stateMap[i.id] || 'pending') === 'done').length;
+  const naCount    = checkItems.filter(i => (stateMap[i.id] || 'pending') === 'na').length;
+  const doneCount  = checkItems.filter(i => (stateMap[i.id] || 'pending') === 'done').length;
   const totalValid = checkItems.length - naCount;
-  const percent = totalValid === 0 ? 0 : doneCount / totalValid;
+  const percent    = totalValid === 0 ? 0 : doneCount / totalValid;
   const isComplete = totalValid > 0 && doneCount === totalValid;
-  const c = getColor(procedure.color);
+  const c          = getColor(procedure.color);
+  const ProcIcon   = PROCEDURE_ICONS[procedure.id] ?? ClipboardList;
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
-      {/* Progress bar */}
+      {/* Progress section */}
       <div className="px-4 py-3 border-b border-white/5 flex-shrink-0">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] text-slate-500 font-mono uppercase tracking-widest">Progresso</span>
-          <span className={`text-[11px] font-mono font-semibold ${isComplete ? 'text-emerald-400' : 'text-slate-400'}`}>
-            {isComplete ? '✅ Concluído!' : `${doneCount} / ${totalValid === 0 ? '–' : totalValid}`}
-            {naCount > 0 && !isComplete && <span className="text-slate-600 ml-1">({naCount} N/A)</span>}
-          </span>
+        {/* Icon + progress label */}
+        <div className="flex items-center gap-3 mb-2">
+          <div className={`flex items-center justify-center w-8 h-8 rounded-lg ${c.iconBg} border ${c.border}`}>
+            <ProcIcon size={16} className={c.text} />
+          </div>
+          <div className="flex-1 flex items-center justify-between">
+            <span className="text-[10px] text-slate-500 font-mono uppercase tracking-widest">Progresso</span>
+            <span className={`text-[11px] font-mono font-semibold ${isComplete ? 'text-emerald-400' : 'text-slate-400'}`}>
+              {isComplete
+                ? '✅ Concluído!'
+                : `${doneCount} / ${totalValid === 0 ? '–' : totalValid}`}
+              {naCount > 0 && !isComplete &&
+                <span className="text-slate-600 ml-1">({naCount} N/A)</span>}
+            </span>
+          </div>
         </div>
+
+        {/* Bar */}
         <div className="h-2.5 bg-white/5 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full bg-gradient-to-r ${isComplete ? 'from-emerald-500 to-green-400' : c.bar} transition-all duration-500 ease-out`}
@@ -323,7 +443,7 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
         </div>
       </div>
 
-      {/* Items */}
+      {/* Items list */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-1.5">
         {procedure.items.map(item => (
           <ItemRow
@@ -334,10 +454,10 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
             onNA={() => onNA(item.id)}
           />
         ))}
-        <div className="h-4" /> {/* bottom padding */}
+        <div className="h-4" />
       </div>
 
-      {/* Footer actions */}
+      {/* Footer */}
       <div className="px-4 py-4 border-t border-white/5 flex gap-3 flex-shrink-0">
         <button
           id="checklist-clear-btn"
@@ -346,8 +466,8 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
             flex items-center gap-2 px-4 py-3.5 rounded-xl
             bg-red-500/8 border border-red-500/15
             hover:bg-red-500/15 hover:border-red-500/30
-            transition-all text-red-400 text-xs font-bold tracking-wide flex-1 justify-center
-            active:scale-[0.97]
+            transition-all text-red-400 text-xs font-bold tracking-wide
+            flex-1 justify-center active:scale-[0.97]
           "
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -358,8 +478,8 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
           onClick={onCopy}
           className={`
             flex items-center gap-2 px-4 py-3.5 rounded-xl
-            border transition-all text-xs font-bold tracking-wide flex-[2] justify-center
-            active:scale-[0.97]
+            border transition-all text-xs font-bold tracking-wide
+            flex-[2] justify-center active:scale-[0.97]
             ${copyDone
               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
               : 'bg-blue-500/10 border-blue-500/20 hover:bg-blue-500/20 hover:border-blue-500/40 text-blue-400'}
@@ -367,8 +487,7 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
         >
           {copyDone
             ? <><Check className="w-3.5 h-3.5" /> Copiado!</>
-            : <><Copy className="w-3.5 h-3.5" /> Copiar Procedimento</>
-          }
+            : <><Copy className="w-3.5 h-3.5" /> Copiar Procedimento</>}
         </button>
       </div>
     </div>
@@ -376,56 +495,77 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Main component: ChecklistOperacional
+// Main: ChecklistOperacional
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ChecklistOperacional: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
-  const [checklistState, setChecklistState] = useState<ChecklistState>({});
-  const [copyFeedback, setCopyFeedback] = useState<'proc' | 'all' | null>(null);
+  const [isOpen,             setIsOpen]             = useState(false);
+  const [selectedProcedure,  setSelectedProcedure]  = useState<Procedure | null>(null);
+  const [checklistState,     setChecklistState]     = useState<ChecklistState>({});
+  const [usageCount,         setUsageCount]         = useState<UsageCount>({});
+  const [copyFeedback,       setCopyFeedback]       = useState<'proc' | 'all' | null>(null);
   const initialized = useRef(false);
 
-  // Load from localStorage on mount
+  // Load persisted data
   useEffect(() => {
-    setChecklistState(loadState());
+    setChecklistState(loadJSON<ChecklistState>(STORAGE_KEY, {}));
+    setUsageCount(loadJSON<UsageCount>(USAGE_KEY, {}));
     initialized.current = true;
   }, []);
 
-  // Scroll lock while modal is open
+  // Scroll lock
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  // Active procedures count (those with any progress)
-  const activeCount = Object.keys(checklistState).filter(k => {
-    const s = checklistState[k];
-    return Object.values(s).some(v => v !== 'pending');
-  }).length;
+  // Sorted procedures (most accessed first)
+  const sortedProcedimentos = useMemo(() =>
+    [...procedimentos].sort(
+      (a, b) => (usageCount[b.id] || 0) - (usageCount[a.id] || 0)
+    ),
+    [usageCount]
+  );
 
-  // ── State mutators ────────────────────────────────────────────────────────
+  // Active count (any progress)
+  const activeCount = useMemo(() =>
+    Object.keys(checklistState).filter(k =>
+      Object.values(checklistState[k]).some(v => v !== 'pending')
+    ).length,
+    [checklistState]
+  );
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
+
+  const handleSelectProcedure = useCallback((proc: Procedure) => {
+    setUsageCount(prev => {
+      const next = { ...prev, [proc.id]: (prev[proc.id] || 0) + 1 };
+      saveJSON(USAGE_KEY, next);
+      return next;
+    });
+    setSelectedProcedure(proc);
+  }, []);
 
   const handleCheck = useCallback((procedureId: string, itemId: string) => {
     setChecklistState(prev => {
-      const ps = prev[procedureId] || {};
+      const ps  = prev[procedureId] || {};
       const cur = ps[itemId] || 'pending';
-      if (cur === 'na') return prev; // disabled when NA
+      if (cur === 'na') return prev;
       const next: ItemState = cur === 'done' ? 'pending' : 'done';
       const newState = { ...prev, [procedureId]: { ...ps, [itemId]: next } };
-      persistState(newState);
+      saveJSON(STORAGE_KEY, newState);
       return newState;
     });
   }, []);
 
   const handleNA = useCallback((procedureId: string, itemId: string) => {
     setChecklistState(prev => {
-      const ps = prev[procedureId] || {};
+      const ps  = prev[procedureId] || {};
       const cur = ps[itemId] || 'pending';
-      if (cur === 'done') return prev; // disabled when done
+      if (cur === 'done') return prev;
       const next: ItemState = cur === 'na' ? 'pending' : 'na';
       const newState = { ...prev, [procedureId]: { ...ps, [itemId]: next } };
-      persistState(newState);
+      saveJSON(STORAGE_KEY, newState);
       return newState;
     });
   }, []);
@@ -434,12 +574,10 @@ export const ChecklistOperacional: React.FC = () => {
     setChecklistState(prev => {
       const newState = { ...prev };
       delete newState[procedureId];
-      persistState(newState);
+      saveJSON(STORAGE_KEY, newState);
       return newState;
     });
   }, []);
-
-  // ── Copy helpers ──────────────────────────────────────────────────────────
 
   const showCopyFeedback = (type: 'proc' | 'all') => {
     setCopyFeedback(type);
@@ -448,30 +586,15 @@ export const ChecklistOperacional: React.FC = () => {
 
   const handleCopyProcedure = useCallback(async (procedure: Procedure) => {
     const text = formatProcedureText(procedure, checklistState[procedure.id] || {}, true);
-    try {
-      await navigator.clipboard.writeText(text);
-      showCopyFeedback('proc');
-    } catch { /* clipboard unavailable */ }
+    try { await navigator.clipboard.writeText(text); showCopyFeedback('proc'); } catch { /* */ }
   }, [checklistState]);
 
   const handleCopyAll = useCallback(async () => {
-    const text = procedimentos
-      .map(p => formatProcedureText(p, {}, false))
-      .join('\n\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      showCopyFeedback('all');
-    } catch { /* clipboard unavailable */ }
+    const text = procedimentos.map(p => formatProcedureText(p, {}, false)).join('\n\n');
+    try { await navigator.clipboard.writeText(text); showCopyFeedback('all'); } catch { /* */ }
   }, []);
 
-  // ── Close handlers ────────────────────────────────────────────────────────
-
-  const handleClose = () => {
-    setIsOpen(false);
-    setSelectedProcedure(null);
-  };
-
-  const handleBack = () => setSelectedProcedure(null);
+  const handleClose = () => { setIsOpen(false); setSelectedProcedure(null); };
 
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -484,23 +607,18 @@ export const ChecklistOperacional: React.FC = () => {
         className="
           relative group overflow-hidden
           h-auto min-h-[72px] w-full
-          flex items-center gap-4
-          px-5 py-4
+          flex items-center gap-4 px-5 py-4
           bg-[#0b0f17] hover:bg-[#111620]
           border border-blue-500/20 hover:border-blue-500/40
-          rounded-xl transition-all duration-300
-          active:scale-[0.98]
+          rounded-xl transition-all duration-300 active:scale-[0.98]
         "
       >
-        {/* Left glow accent */}
         <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-500/60 to-transparent" />
 
-        {/* Icon */}
         <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex-shrink-0 group-hover:border-blue-500/40 transition-colors">
           <ClipboardList className="w-5 h-5 text-blue-400" />
         </div>
 
-        {/* Labels */}
         <div className="flex flex-col items-start gap-0.5 flex-1 min-w-0">
           <span className="font-bold text-sm text-slate-100 tracking-widest group-hover:text-white transition-colors uppercase">
             Procedimentos Operacionais
@@ -510,7 +628,6 @@ export const ChecklistOperacional: React.FC = () => {
           </span>
         </div>
 
-        {/* Active badge */}
         {activeCount > 0 && (
           <span className="flex-shrink-0 text-[10px] font-bold font-mono text-blue-300 bg-blue-500/15 border border-blue-500/25 px-2 py-1 rounded-full">
             {activeCount} ativo{activeCount > 1 ? 's' : ''}
@@ -525,14 +642,15 @@ export const ChecklistOperacional: React.FC = () => {
           style={{ background: 'rgba(5, 5, 5, 0.97)', backdropFilter: 'blur(12px)' }}
         >
           {/* Header */}
-          <div className="flex items-center gap-3 px-4 pt-safe-top py-4 border-b border-white/5 flex-shrink-0"
-               style={{ paddingTop: `calc(env(safe-area-inset-top, 0px) + 1rem)` }}>
-            {/* Back / Spacer */}
+          <div
+            className="flex items-center gap-3 px-4 py-4 border-b border-white/5 flex-shrink-0"
+            style={{ paddingTop: `calc(env(safe-area-inset-top, 0px) + 1rem)` }}
+          >
             {selectedProcedure
               ? (
                 <button
                   id="checklist-back-btn"
-                  onClick={handleBack}
+                  onClick={() => setSelectedProcedure(null)}
                   aria-label="Voltar"
                   className="flex items-center justify-center w-9 h-9 rounded-xl hover:bg-white/8 transition-colors active:scale-90"
                 >
@@ -542,13 +660,12 @@ export const ChecklistOperacional: React.FC = () => {
               : <div className="w-9 h-9 flex-shrink-0" />
             }
 
-            {/* Title */}
             <div className="flex-1 min-w-0">
               {selectedProcedure ? (
                 <>
                   <p className="text-[9px] text-slate-600 font-mono uppercase tracking-widest">Procedimento Operacional</p>
                   <h2 className="text-sm font-bold text-white uppercase leading-tight truncate">
-                    {selectedProcedure.emoji} {selectedProcedure.title}
+                    {selectedProcedure.title}
                   </h2>
                 </>
               ) : (
@@ -559,7 +676,6 @@ export const ChecklistOperacional: React.FC = () => {
               )}
             </div>
 
-            {/* Close */}
             <button
               id="checklist-close-btn"
               onClick={handleClose}
@@ -571,24 +687,29 @@ export const ChecklistOperacional: React.FC = () => {
           </div>
 
           {/* Body */}
-          {selectedProcedure ? (
-            <ProcedureView
-              procedure={selectedProcedure}
-              stateMap={checklistState[selectedProcedure.id] || {}}
-              onCheck={(id) => handleCheck(selectedProcedure.id, id)}
-              onNA={(id) => handleNA(selectedProcedure.id, id)}
-              onClear={() => handleClear(selectedProcedure.id)}
-              onCopy={() => handleCopyProcedure(selectedProcedure)}
-              copyDone={copyFeedback === 'proc'}
-            />
-          ) : (
-            <ProcedureGrid
-              checklistState={checklistState}
-              onSelect={setSelectedProcedure}
-              onCopyAll={handleCopyAll}
-              copyAllDone={copyFeedback === 'all'}
-            />
-          )}
+          {selectedProcedure
+            ? (
+              <ProcedureView
+                procedure={selectedProcedure}
+                stateMap={checklistState[selectedProcedure.id] || {}}
+                onCheck={(id) => handleCheck(selectedProcedure.id, id)}
+                onNA={(id)    => handleNA(selectedProcedure.id, id)}
+                onClear={()   => handleClear(selectedProcedure.id)}
+                onCopy={()    => handleCopyProcedure(selectedProcedure)}
+                copyDone={copyFeedback === 'proc'}
+              />
+            )
+            : (
+              <ProcedureGrid
+                sorted={sortedProcedimentos}
+                usageCount={usageCount}
+                checklistState={checklistState}
+                onSelect={handleSelectProcedure}
+                onCopyAll={handleCopyAll}
+                copyAllDone={copyFeedback === 'all'}
+              />
+            )
+          }
         </div>
       )}
     </>
