@@ -4,6 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { operationalLinks, administrativeLinks, trafficLinks, certidoesLinks, SiteLink } from "@/config/links";
 import { ChevronDown } from "lucide-react";
 import { RadioContactsModal } from "@/components/landing/RadioContactsModal";
+import { ChecklistOperacional } from "@/components/landing/ChecklistOperacional";
 
 interface LinksAccordionSectionProps {
   openAccordion: string | null;
@@ -163,6 +164,9 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
 
       <CollapsibleContent className="pt-2 px-1 pb-4 animate-accordion-down">
         <div className="grid grid-cols-1 gap-2 mt-2">
+          {/* Procedimentos Operacionais: primeiro item interativo da aba Operacional */}
+          {id === 'operacional' && <ChecklistOperacional />}
+
           {links.map((link) => (
             <React.Fragment key={link.name}>
               <LinkButton link={link} />
