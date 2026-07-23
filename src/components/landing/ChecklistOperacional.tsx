@@ -32,7 +32,17 @@ const STORAGE_KEY = 'qaphub_procedimentos_v1';
 const USAGE_KEY   = 'qaphub_proc_usage_v1';
 
 type ChecklistState = Record<string, Record<string, ItemState>>;
-type UsageCount     = Record<string, number>;
+
+/** Per-procedure usage record */
+type UsageEntry = {
+  count: number;        // total number of accesses (for display badge)
+  lastAccessed: number; // ms timestamp of the most recent access (always updated)
+  sortScore: number;    // ms timestamp used for ordering — only advances after SORT_COOLDOWN_MS
+};
+type UsageCount = Record<string, UsageEntry>;
+
+/** 1 hour in ms — card position is frozen for this long after each access */
+const SORT_COOLDOWN_MS = 3_600_000;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Icon map — one Lucide icon per procedure ID
@@ -69,6 +79,28 @@ const loadJSON = <T extends object>(key: string, fallback: T): T => {
 
 const saveJSON = (key: string, value: unknown) => {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota */ }
+};
+
+/**
+ * Migrate old format (plain number) to new UsageEntry format.
+ * Safe to call on first load or after the schema change.
+ */
+const migrateUsageData = (raw: Record<string, unknown>): UsageCount => {
+  const result: UsageCount = {};
+  for (const [id, val] of Object.entries(raw)) {
+    if (typeof val === 'number') {
+      // Old format: just a count — preserve count, no timestamps
+      result[id] = { count: val, lastAccessed: 0, sortScore: 0 };
+    } else if (val && typeof val === 'object') {
+      const v = val as Partial<UsageEntry>;
+      result[id] = {
+        count:        v.count        ?? 0,
+        lastAccessed: v.lastAccessed ?? 0,
+        sortScore:    v.sortScore    ?? 0,
+      };
+    }
+  }
+  return result;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -193,7 +225,7 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
           const hasProgress = done > 0;
           const isComplete  = totalValid > 0 && done === totalValid;
           const ProcIcon    = PROCEDURE_ICONS[proc.id] ?? ClipboardList;
-          const uses        = usageCount[proc.id] || 0;
+          const uses = usageCount[proc.id]?.count ?? 0;
 
           return (
             <button
@@ -505,7 +537,7 @@ export const ChecklistOperacional: React.FC = () => {
   // Load persisted data
   useEffect(() => {
     setChecklistState(loadJSON<ChecklistState>(STORAGE_KEY, {}));
-    setUsageCount(loadJSON<UsageCount>(USAGE_KEY, {}));
+    setUsageCount(migrateUsageData(loadJSON<Record<string, unknown>>(USAGE_KEY, {})));
     initialized.current = true;
   }, []);
 
@@ -515,10 +547,12 @@ export const ChecklistOperacional: React.FC = () => {
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  // Sorted procedures (most accessed first)
+  // Sorted procedures — position is based on sortScore, which only advances
+  // after SORT_COOLDOWN_MS (1 hour) has elapsed since the last access.
+  // This keeps cards frozen in place during an active incident.
   const sortedProcedimentos = useMemo(() =>
     [...procedimentos].sort(
-      (a, b) => (usageCount[b.id] || 0) - (usageCount[a.id] || 0)
+      (a, b) => (usageCount[b.id]?.sortScore ?? 0) - (usageCount[a.id]?.sortScore ?? 0)
     ),
     [usageCount]
   );
@@ -535,7 +569,21 @@ export const ChecklistOperacional: React.FC = () => {
 
   const handleSelectProcedure = useCallback((proc: Procedure) => {
     setUsageCount(prev => {
-      const next = { ...prev, [proc.id]: (prev[proc.id] || 0) + 1 };
+      const now   = Date.now();
+      const entry = prev[proc.id] ?? { count: 0, lastAccessed: 0, sortScore: 0 };
+
+      // Only promote sortScore if ≥ 1 hour has passed since the last access.
+      // This freezes the card's position during an ongoing incident.
+      const isStale = now - entry.lastAccessed > SORT_COOLDOWN_MS;
+
+      const next: UsageCount = {
+        ...prev,
+        [proc.id]: {
+          count:        entry.count + 1,
+          lastAccessed: now,
+          sortScore:    isStale ? now : entry.sortScore,
+        },
+      };
       saveJSON(USAGE_KEY, next);
       return next;
     });
