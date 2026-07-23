@@ -28,9 +28,9 @@ export const operationalLinks: SiteLink[] = [
   {
     name: "QAP HUB IA",
     description: "IA para criar RAPs técnicos",
-    url: "https://chatgpt.com/g/g-6841098f046481919bfc4c600a07fb2f-qap-hub-ia",
-    androidUrl: "intent://chatgpt.com/g/g-6841098f046481919bfc4c600a07fb2f-qap-hub-ia#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https://chatgpt.com/g/g-6841098f046481919bfc4c600a07fb2f-qap-hub-ia;end",
-    iosUrl: "https://chatgpt.com/g/g-6841098f046481919bfc4c600a07fb2f-qap-hub-ia"
+    url: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing",
+    androidUrl: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing",
+    iosUrl: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing"
   },
   {
     name: "GENESIS",
