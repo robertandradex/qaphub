@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Star } from 'lucide-react';
 import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@/config/links";
@@ -77,22 +78,38 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        {topLinks.map((link) => (
-          <Button
-            key={link.name}
-            className="h-auto min-h-[80px] bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/5 hover:border-white/20 text-white p-4 flex flex-col items-start justify-center whitespace-normal rounded-xl shadow-lg transition-all active:scale-[0.98]"
-            asChild
-          >
-            <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer" className="w-full" onClick={() => onLinkClick?.(link.name)}>
+        {topLinks.map((link) => {
+          const href = getLinkUrl(link);
+          const isInternal = href.startsWith("/");
+          const content = (
+            <>
               <span className="font-bold text-xs text-cyan-100 mb-1 block w-full">
                 {link.name}
               </span>
               <span className="text-[10px] text-slate-500 font-mono line-clamp-2 w-full">
                 {link.description}
               </span>
-            </a>
-          </Button>
-        ))}
+            </>
+          );
+
+          return (
+            <Button
+              key={link.name}
+              className="h-auto min-h-[80px] bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/5 hover:border-white/20 text-white p-4 flex flex-col items-start justify-center whitespace-normal rounded-xl shadow-lg transition-all active:scale-[0.98]"
+              asChild
+            >
+              {isInternal ? (
+                <Link to={href} className="w-full" onClick={() => onLinkClick?.(link.name)}>
+                  {content}
+                </Link>
+              ) : (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="w-full" onClick={() => onLinkClick?.(link.name)}>
+                  {content}
+                </a>
+              )}
+            </Button>
+          );
+        })}
       </div>
     </section>
   );

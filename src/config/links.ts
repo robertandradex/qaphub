@@ -23,14 +23,15 @@ export type LinkOrGroup = SiteLink | AccordionGroup;
 export const isAccordionGroup = (item: LinkOrGroup): item is AccordionGroup =>
   (item as AccordionGroup).type === "accordion";
 
+export const QAP_HUB_IA_SKILL_URL =
+  "https://gemini.google.com/customize/skills/d/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing";
+
 // --- LISTA OPERACIONAL ---
 export const operationalLinks: SiteLink[] = [
   {
     name: "QAP HUB IA",
-    description: "IA para criar RAPs técnicos",
-    url: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing",
-    androidUrl: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing",
-    iosUrl: "https://gemini.google.com/gem/1HfWv8Skw2R4xpW1X4LHWuIt4HkvLzASn?usp=sharing"
+    description: "IA para criar RAPs técnicos · Habilidade Gemini",
+    url: "/qaphub-ia"
   },
   {
     name: "GENESIS",
@@ -224,6 +225,11 @@ export const administrativeLinks: SiteLink[] = [
     name: "INTRANET",
     description: "Portal institucional",
     url: "https://intranet.pmdf.df.gov.br/portal/"
+  },
+  {
+    name: "GESTÃO BÉLICA - CMBEL",
+    description: "Portal de gestão de material bélico",
+    url: "https://www.cmbel.com.br/"
   },
   {
     name: "REDEFINIÇÃO DE SENHA",

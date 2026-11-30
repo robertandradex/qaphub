@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { operationalLinks, administrativeLinks, trafficLinks, certidoesLinks, SiteLink } from "@/config/links";
@@ -34,6 +35,23 @@ const getLinkUrl = (link: SiteLink) => {
 
 // ─── LinkButton ────────────────────────────────────────────────────────────────
 const LinkButton = ({ link, className }: { link: SiteLink; className?: string }) => {
+  const href = getLinkUrl(link);
+  const isInternal = href.startsWith("/");
+
+  const content = (
+    <>
+      {/* Efeito de brilho lateral */}
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+      <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors uppercase">
+        {link.name}
+      </span>
+      <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400 normal-case">
+        {link.description}
+      </span>
+    </>
+  );
+
   return (
     <Button
       className={`
@@ -50,17 +68,13 @@ const LinkButton = ({ link, className }: { link: SiteLink; className?: string })
       asChild
       onClick={() => trackClick(link.name)}
     >
-      <a href={getLinkUrl(link)} target="_blank" rel="noopener noreferrer">
-        {/* Efeito de brilho lateral */}
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-        <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors uppercase">
-          {link.name}
-        </span>
-        <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400 normal-case">
-          {link.description}
-        </span>
-      </a>
+      {isInternal ? (
+        <Link to={href}>{content}</Link>
+      ) : (
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          {content}
+        </a>
+      )}
     </Button>
   );
 };
