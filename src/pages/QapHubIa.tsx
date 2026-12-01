@@ -23,7 +23,7 @@ const QapHubIa = () => {
 
   const handleCopyMention = async () => {
     try {
-      await navigator.clipboard.writeText("@qaphubia ");
+      await navigator.clipboard.writeText("@redacaopolicial ");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -136,19 +136,19 @@ const QapHubIa = () => {
               </span>
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-bold text-slate-100">
-                  Digite <span className="font-mono text-cyan-300">@qaphubia</span> em qualquer conversa
+                  Digite <span className="font-mono text-cyan-300">@redacaopolicial</span> em qualquer conversa
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed mt-1">
                   Depois de instalada, não depende mais de um chat específico. Em{" "}
                   <strong className="text-slate-200">qualquer conversa</strong> do Gemini, digite{" "}
-                  <code className="font-mono text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded">@qaphubia</code> e
+                  <code className="font-mono text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded">@redacaopolicial</code> e
                   descreva a ocorrência.
                 </p>
 
                 {/* Exemplo copiável */}
                 <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#111] border border-white/10 px-3 py-2.5">
                   <p className="text-xs font-mono text-slate-300 truncate">
-                    <span className="text-cyan-400 font-bold">@qaphubia</span>{" "}
+                    <span className="text-cyan-400 font-bold">@redacaopolicial</span>{" "}
                     <span className="text-slate-500">descreva a ocorrência...</span>
                   </p>
                   <button
