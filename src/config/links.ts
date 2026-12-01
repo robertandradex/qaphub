@@ -29,9 +29,9 @@ export const QAP_HUB_IA_SKILL_URL =
 // --- LISTA OPERACIONAL ---
 export const operationalLinks: SiteLink[] = [
   {
-    name: "QAP HUB IA",
+    name: "REDAÇÃO POLICIAL",
     description: "IA para criar RAPs técnicos · Habilidade Gemini",
-    url: "/qaphub-ia"
+    url: "/redacao-policial"
   },
   {
     name: "GENESIS",

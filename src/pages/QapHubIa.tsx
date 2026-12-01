@@ -62,7 +62,7 @@ const QapHubIa = () => {
                 Habilidade Gemini
               </span>
               <h1 className="text-xl font-bold text-white tracking-wider uppercase">
-                QAP HUB IA
+                REDAÇÃO POLICIAL
               </h1>
               <p className="text-xs text-slate-400 leading-relaxed mt-1.5">
                 O Google Gemini substituiu os antigos <strong className="text-slate-200">Gems</strong> por{" "}
@@ -96,7 +96,7 @@ const QapHubIa = () => {
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed mt-1">
                   Toque no botão abaixo. O link abrirá o app ou site do Gemini exibindo a habilidade{" "}
-                  <strong className="text-slate-200">QAP HUB IA</strong> junto com todo o texto de instruções (prompt)
+                  <strong className="text-slate-200">REDAÇÃO POLICIAL</strong> junto com todo o texto de instruções (prompt)
                   que a configura.
                 </p>
                 <div className="mt-2.5 flex items-start gap-2 rounded-xl bg-blue-500/8 border border-blue-500/20 px-3 py-2.5">
