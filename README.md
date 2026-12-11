@@ -100,9 +100,6 @@ O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escur
 - **Contatos de Rádio Operadores (`RadioContactsModal`)**
   - Modal com busca visual separada por **Batalhões de Área** e **Unidades Especializadas**, com atalhos diretos para WhatsApp.
 
-- **QAP News (`NewsFeed`)**
-  - Feed de notícias operacionais via RSS com filtro automático de termos irrelevantes e ordenação cronológica decrescente.
-
 - **Central de Reportes e Painel Administrativo (`/admin`)**
   - Canal de feedback integrado para envio de sugestões e reporte de erros.
   - Área administrativa protegida para gerenciamento de avisos (`AnnouncementPopup`) e customização de links.
@@ -132,7 +129,6 @@ qaphub/
 │   │   │   ├── Footer.tsx
 │   │   │   ├── LinksAccordionSection.tsx
 │   │   │   ├── Navigation.tsx
-│   │   │   ├── NewsFeed.tsx
 │   │   │   ├── RadioContactsModal.tsx
 │   │   │   ├── ShiftCalendarSection.tsx
 │   │   │   └── WeeklyScaleWidget.tsx

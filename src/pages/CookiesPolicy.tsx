@@ -11,7 +11,7 @@ const STORAGE_ROWS = [
     key: "qaphub_privacy_consent_v1",
     type: "localStorage",
     category: "Essencial",
-    purpose: "Guarda sua escolha de consentimento sobre recursos opcionais (Links Frequentes e QAP News).",
+    purpose: "Guarda sua escolha de consentimento sobre recursos opcionais (Links Frequentes).",
     retention: "Persistente até limpeza pelo usuário",
   },
   {
@@ -152,13 +152,12 @@ const CookiesPolicy = () => {
 
           <section className="space-y-2">
             <h2 className="text-base font-bold text-white uppercase tracking-wide">
-              3. Requisições Externas Condicionais
+              3. Ausência de Rastreadores e Chamadas Externas Automáticas
             </h2>
             <p>
-              O feed <strong>QAP News</strong> utiliza o serviço externo{" "}
-              <code className="font-mono text-cyan-300">api.rss2json.com</code> para converter o RSS público do Google
-              News. Essa chamada externa só é executada após o seu consentimento explícito na opção{" "}
-              <em>Feed QAP News</em>.
+              O QAP Hub não carrega scripts de análise de tráfego, embeds de redes sociais ou APIs externas
+              automaticamente durante a navegação. Links para portais externos só são acessados quando o próprio
+              usuário clica neles.
             </p>
           </section>
 

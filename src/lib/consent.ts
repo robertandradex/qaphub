@@ -7,7 +7,6 @@ export interface PrivacyConsent {
   updatedAt: string;
   essential: true;
   localAnalytics: boolean;
-  externalNews: boolean;
 }
 
 const KNOWN_LOCAL_KEYS = [
@@ -31,15 +30,13 @@ export const getPrivacyConsent = (): PrivacyConsent | null => {
     if (
       parsed &&
       parsed.version === 1 &&
-      typeof parsed.localAnalytics === "boolean" &&
-      typeof parsed.externalNews === "boolean"
+      typeof parsed.localAnalytics === "boolean"
     ) {
       return {
         version: 1,
         updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
         essential: true,
         localAnalytics: parsed.localAnalytics,
-        externalNews: parsed.externalNews,
       };
     }
   } catch {
@@ -51,14 +48,12 @@ export const getPrivacyConsent = (): PrivacyConsent | null => {
 
 export const savePrivacyConsent = (prefs: {
   localAnalytics: boolean;
-  externalNews: boolean;
 }): PrivacyConsent => {
   const next: PrivacyConsent = {
     version: 1,
     updatedAt: new Date().toISOString(),
     essential: true,
     localAnalytics: prefs.localAnalytics,
-    externalNews: prefs.externalNews,
   };
 
   try {
@@ -77,9 +72,6 @@ export const savePrivacyConsent = (prefs: {
 
 export const hasLocalAnalyticsConsent = (): boolean =>
   getPrivacyConsent()?.localAnalytics === true;
-
-export const hasExternalNewsConsent = (): boolean =>
-  getPrivacyConsent()?.externalNews === true;
 
 export const openConsentPreferences = (): void => {
   if (typeof window === "undefined") return;

@@ -5,7 +5,6 @@ import { LinksAccordionSection } from "@/components/landing/LinksAccordionSectio
 import { FavoritesSection } from "@/components/landing/FavoritesSection";
 import { ShiftCalendarSection } from "@/components/landing/ShiftCalendarSection";
 import { WeeklyScaleWidget } from "@/components/landing/WeeklyScaleWidget";
-import { NewsFeed } from "@/components/landing/NewsFeed";
 
 import { AnnouncementPopup } from "@/components/AnnouncementPopup";
 import { hasLocalAnalyticsConsent } from "@/lib/consent";
@@ -59,9 +58,6 @@ const Index = () => {
         />
 
         <ShiftCalendarSection />
-
-
-        <NewsFeed />
 
       </main>
 

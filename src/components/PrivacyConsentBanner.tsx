@@ -13,7 +13,6 @@ export const PrivacyConsentBanner = () => {
   const [hasSavedChoice, setHasSavedChoice] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const [localAnalytics, setLocalAnalytics] = useState(true);
-  const [externalNews, setExternalNews] = useState(true);
 
   useEffect(() => {
     const syncState = () => {
@@ -21,12 +20,10 @@ export const PrivacyConsentBanner = () => {
       if (!existing) {
         setHasSavedChoice(false);
         setLocalAnalytics(true);
-        setExternalNews(true);
         setVisible(true);
       } else {
         setHasSavedChoice(true);
         setLocalAnalytics(existing.localAnalytics);
-        setExternalNews(existing.externalNews);
         setVisible(false);
       }
     };
@@ -35,7 +32,6 @@ export const PrivacyConsentBanner = () => {
       const existing = getPrivacyConsent();
       setHasSavedChoice(Boolean(existing));
       setLocalAnalytics(existing?.localAnalytics ?? true);
-      setExternalNews(existing?.externalNews ?? true);
       setShowCustomize(true);
       setVisible(true);
     };
@@ -52,19 +48,19 @@ export const PrivacyConsentBanner = () => {
   if (!visible) return null;
 
   const handleAcceptAll = () => {
-    savePrivacyConsent({ localAnalytics: true, externalNews: true });
+    savePrivacyConsent({ localAnalytics: true });
     setShowCustomize(false);
     setVisible(false);
   };
 
   const handleEssentialOnly = () => {
-    savePrivacyConsent({ localAnalytics: false, externalNews: false });
+    savePrivacyConsent({ localAnalytics: false });
     setShowCustomize(false);
     setVisible(false);
   };
 
   const handleSaveCustom = () => {
-    savePrivacyConsent({ localAnalytics, externalNews });
+    savePrivacyConsent({ localAnalytics });
     setShowCustomize(false);
     setVisible(false);
   };
@@ -85,10 +81,10 @@ export const PrivacyConsentBanner = () => {
               Privacidade e Armazenamento Local (LGPD)
             </h2>
             <p className="text-xs text-slate-300 leading-relaxed">
-              O QAP Hub não utiliza cookies de publicidade nem rastreadores comerciais. Recursos opcionais usam{" "}
-              <code className="text-cyan-300 font-mono">localStorage</code> no seu navegador (seção{" "}
-              <strong>Frequentes</strong>) e requisição externa via{" "}
-              <code className="text-cyan-300 font-mono">api.rss2json.com</code> (feed <strong>QAP News</strong>). Leia a{" "}
+              O QAP Hub não utiliza cookies de publicidade, rastreadores nem chamadas externas automáticas. Utilizamos
+              apenas armazenamento local (<code className="text-cyan-300 font-mono">localStorage</code>) no seu
+              navegador para sua escala, checklists e, opcionalmente, para ordenar a seção <strong>Frequentes</strong>.
+              Leia a{" "}
               <Link to="/privacidade" className="underline underline-offset-2 text-cyan-300 hover:text-cyan-200">
                 Política de Privacidade
               </Link>{" "}
@@ -144,27 +140,6 @@ export const PrivacyConsentBanner = () => {
               type="checkbox"
               checked={localAnalytics}
               onChange={(e) => setLocalAnalytics(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-white/30 bg-[#111] text-cyan-500 focus:ring-2 focus:ring-cyan-400"
-            />
-          </label>
-
-          <label
-            htmlFor="consent-external-news"
-            className="flex items-start justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/10 p-3 cursor-pointer hover:border-white/20 transition-colors"
-          >
-            <div>
-              <span className="block text-xs font-semibold text-slate-100">
-                Feed QAP News (requisição externa via rss2json)
-              </span>
-              <span className="block text-[11px] text-slate-400">
-                Consulta o serviço externo api.rss2json.com para exibir notícias públicas recentes.
-              </span>
-            </div>
-            <input
-              id="consent-external-news"
-              type="checkbox"
-              checked={externalNews}
-              onChange={(e) => setExternalNews(e.target.checked)}
               className="mt-1 h-4 w-4 rounded border-white/30 bg-[#111] text-cyan-500 focus:ring-2 focus:ring-cyan-400"
             />
           </label>

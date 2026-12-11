@@ -103,12 +103,6 @@ const PrivacyPolicy = () => {
                 da LGPD).
               </li>
               <li>
-                <strong>Feed QAP News (opcional e condicionado a consentimento):</strong> quando autorizado, o navegador
-                realiza consulta pública ao serviço <code className="font-mono text-cyan-300">api.rss2json.com</code>{" "}
-                para exibir manchetes públicas do Google News RSS, transmitindo apenas os cabeçalhos técnicos padrão da
-                requisição HTTP (como endereço IP e User-Agent).
-              </li>
-              <li>
                 <strong>Infraestrutura de Hospedagem:</strong> a aplicação estática é hospedada na{" "}
                 <strong>Vercel Inc.</strong>, que pode registrar logs técnicos de acesso (endereço IP, data, hora e
                 rota) para segurança, disponibilidade e cumprimento de obrigações legais (Marco Civil da Internet — Lei
@@ -122,9 +116,11 @@ const PrivacyPolicy = () => {
               3. O que NÃO Fazemos
             </h2>
             <p>
-              Não utilizamos ferramentas de rastreamento publicitário (como Google Analytics ou Meta Pixel), não exibimos
-              anúncios, não vendemos ou compartilhamos dados com terceiros para fins comerciais e não coletamos dados
-              sensíveis em servidores próprios.
+              Não utilizamos ferramentas de rastreamento publicitário (como Google Analytics ou Meta Pixel), não
+              realizamos requisições automáticas a APIs de terceiros ao abrir o site (o único envio externo ocorre
+              exclusivamente quando você envia uma mensagem voluntária pela Central de Reportes), não exibimos anúncios,
+              não vendemos ou compartilhamos dados com terceiros para fins comerciais e não coletamos dados sensíveis em
+              servidores próprios.
             </p>
           </section>
 
