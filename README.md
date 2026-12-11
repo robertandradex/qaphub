@@ -160,31 +160,11 @@ qaphub/
 └── vercel.json
 ```
 
-## Como Executar Localmente
+## Acesso Online
 
-Pré-requisitos: **Node.js 18+** e **npm**.
+A aplicação está disponível diretamente no navegador, sem necessidade de instalação:
 
-```bash
-# 1. Clone o repositório
-git clone https://github.com/robertandradex/qaphub.git
-
-# 2. Acesse a pasta do projeto
-cd qaphub
-
-# 3. Instale as dependências
-npm install
-
-# 4. Inicie o servidor de desenvolvimento
-npm run dev
-```
-
-Outros scripts disponíveis:
-
-```bash
-npm run build    # Gera o build de produção em dist/
-npm run preview  # Pré-visualiza o build de produção localmente
-npm run lint     # Executa o ESLint no projeto
-```
+- **Produção:** [qaphub.vercel.app](https://qaphub.vercel.app)
 
 ## Deploy
 
