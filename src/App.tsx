@@ -11,6 +11,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfUse from "./pages/TermsOfUse";
 import CookiesPolicy from "./pages/CookiesPolicy";
 import { PrivacyConsentBanner } from "./components/PrivacyConsentBanner";
+import { FeedbackModal } from "./components/landing/FeedbackModal";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
         <PrivacyConsentBanner />
+        <FeedbackModal />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

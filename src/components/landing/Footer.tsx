@@ -1,16 +1,9 @@
 import { Link } from "react-router-dom";
 import { Bug } from "lucide-react";
-import { toast } from "sonner";
 import { openConsentPreferences } from "@/lib/consent";
+import { openFeedbackModal } from "@/components/landing/FeedbackModal";
 
 export const Footer = () => {
-  const handleReportBug = () => {
-    navigator.clipboard?.writeText("hubqap@gmail.com");
-    toast.success("E-mail copiado!", {
-      description: "Envie seu relato ou solicitação LGPD para hubqap@gmail.com",
-    });
-  };
-
   return (
     <footer className="bg-gray-950 py-8 text-center border-t border-slate-900 mt-auto">
       <div className="container mx-auto px-4 space-y-5">
@@ -40,11 +33,11 @@ export const Footer = () => {
           </button>
         </nav>
 
-        {/* Botão de Reportar Bug */}
+        {/* Botão de Reportar Problema */}
         <div>
           <button
             type="button"
-            onClick={handleReportBug}
+            onClick={openFeedbackModal}
             className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-slate-500 rounded-lg transition-all duration-200 active:scale-95"
           >
             <Bug className="w-4 h-4 text-red-400" aria-hidden="true" />
@@ -52,7 +45,7 @@ export const Footer = () => {
           </button>
         </div>
 
-        {/* Avisos legais e identificação do responsável */}
+        {/* Avisos legais */}
         <div className="space-y-2 max-w-md mx-auto">
           <p className="text-[11px] text-slate-300 uppercase tracking-widest font-semibold">
             Uso Pessoal • Ferramenta de Apoio Gratuita
@@ -60,15 +53,6 @@ export const Footer = () => {
           <p className="text-[11px] text-slate-400 leading-relaxed">
             Projeto independente, sem vínculo oficial com a PMDF ou órgãos públicos. Não insira dados pessoais
             sensíveis ou sigilosos em ferramentas externas ou de IA.
-          </p>
-          <p className="text-[11px] text-slate-300 leading-relaxed">
-            Responsável: <strong>Robert Andrade</strong> • Contato / Canal LGPD:{" "}
-            <a
-              href="mailto:hubqap@gmail.com"
-              className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
-            >
-              hubqap@gmail.com
-            </a>
           </p>
           <p className="text-[11px] text-slate-400 font-mono tracking-wide pt-1">
             Última atualização do sistema: 10/12/2026

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, FileText } from "lucide-react";
 import { Navigation } from "@/components/landing/Navigation";
 import { Footer } from "@/components/landing/Footer";
+import { openFeedbackModal } from "@/components/landing/FeedbackModal";
 
 const TermsOfUse = () => {
   useEffect(() => {
@@ -48,10 +49,9 @@ const TermsOfUse = () => {
               1. Natureza Independente da Plataforma
             </h2>
             <p>
-              O <strong>QAP Hub</strong> é um projeto independente de apoio operacional desenvolvido por{" "}
-              <strong>Robert Andrade</strong>. Não representa, não é mantido por e <strong>não possui vínculo
-              institucional</strong> com a PMDF, GDF, MJSP, DETRAN-DF ou qualquer órgão público ou privado listado nos
-              atalhos.
+              O <strong>QAP Hub</strong> é um projeto independente e gratuito de apoio operacional. Não representa, não é
+              mantido por e <strong>não possui vínculo institucional</strong> com a PMDF, GDF, MJSP, DETRAN-DF ou
+              qualquer órgão público ou privado listado nos atalhos.
             </p>
           </section>
 
@@ -97,10 +97,10 @@ const TermsOfUse = () => {
             </h2>
             <p>
               O código-fonte original do QAP Hub é disponibilizado sob a licença <strong>MIT</strong> (Copyright © 2026
-              Robert Andrade). Os ícones da interface são fornecidos pela biblioteca <strong>Lucide</strong> (licença
-              ISC) e os componentes base utilizam <strong>Radix UI / shadcn/ui</strong> (licença MIT). Nomes, siglas e
-              sistemas de órgãos públicos citados nos links pertencem exclusivamente às respectivas instituições, sendo
-              utilizados de forma meramente referencial.
+              QAP Hub). Os ícones da interface são fornecidos pela biblioteca <strong>Lucide</strong> (licença ISC) e os
+              componentes base utilizam <strong>Radix UI / shadcn/ui</strong> (licença MIT). Nomes, siglas e sistemas de
+              órgãos públicos citados nos links pertencem exclusivamente às respectivas instituições, sendo utilizados de
+              forma meramente referencial.
             </p>
           </section>
 
@@ -114,10 +114,15 @@ const TermsOfUse = () => {
               Brasília/DF para dirimir eventuais controvérsias.
             </p>
             <p>
-              <strong>Contato do responsável:</strong> Robert Andrade —{" "}
-              <a href="mailto:hubqap@gmail.com" className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
-                hubqap@gmail.com
-              </a>
+              <strong>Canal de contato:</strong> utilize a{" "}
+              <button
+                type="button"
+                onClick={openFeedbackModal}
+                className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200 font-medium"
+              >
+                Central de Reportes
+              </button>{" "}
+              disponível no site para dúvidas, sugestões ou solicitações.
             </p>
           </section>
         </article>

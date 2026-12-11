@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageSquare, CheckCircle2, AlertTriangle, X } from "lucide-react";
 import {
@@ -11,6 +11,12 @@ import {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const FORMSPREE_URL = "https://formspree.io/f/xgorjlbe";
+export const OPEN_FEEDBACK_EVENT = "qaphub-open-feedback";
+
+export const openFeedbackModal = () => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT));
+};
 
 const REPORT_TYPES = ["Sugestão", "Bug/Erro", "Outro"] as const;
 type ReportType = (typeof REPORT_TYPES)[number];
@@ -50,6 +56,12 @@ export const FeedbackModal = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const handleOpen = () => setOpen(true);
+    window.addEventListener(OPEN_FEEDBACK_EVENT, handleOpen);
+    return () => window.removeEventListener(OPEN_FEEDBACK_EVENT, handleOpen);
+  }, []);
 
   const resetForm = () => {
     setReportType("");

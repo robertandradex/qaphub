@@ -219,11 +219,8 @@ export const RadioContactsModal = () => (
       {/* Nota informativa */}
       <div className="px-4 py-2.5 border-t border-white/[0.08] bg-white/[0.02] text-center">
         <p className="text-[10px] text-slate-400 leading-snug">
-          Canais funcionais de atendimento das unidades. Para solicitar atualização ou remoção, contate{" "}
-          <a href="mailto:hubqap@gmail.com" className="text-cyan-300 underline underline-offset-2">
-            hubqap@gmail.com
-          </a>
-          .
+          Canais funcionais de atendimento das unidades. Para solicitar atualização ou remoção, utilize a Central de
+          Reportes no painel.
         </p>
       </div>
     </DialogContent>

@@ -6,6 +6,7 @@ import { Footer } from "@/components/landing/Footer";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { clearAllLocalData, openConsentPreferences } from "@/lib/consent";
+import { openFeedbackModal } from "@/components/landing/FeedbackModal";
 
 const PrivacyPolicy = () => {
   useEffect(() => {
@@ -58,16 +59,21 @@ const PrivacyPolicy = () => {
               1. Responsável pelo Tratamento e Independência Institucional
             </h2>
             <p>
-              O <strong>QAP Hub</strong> é uma ferramenta web pessoal, gratuita e independente, mantida por{" "}
-              <strong>Robert Andrade</strong>. A plataforma <strong>não possui vínculo oficial</strong> com a Polícia
+              O <strong>QAP Hub</strong> é uma ferramenta web pessoal, gratuita e mantida de forma independente pelo
+              projeto <strong>QAP Hub</strong>. A plataforma <strong>não possui vínculo oficial</strong> com a Polícia
               Militar do Distrito Federal (PMDF), Governo do Distrito Federal (GDF), Ministério da Justiça e Segurança
               Pública (MJSP) ou quaisquer órgãos públicos.
             </p>
             <p>
-              <strong>Canal oficial / Encarregado (LGPD — Art. 41):</strong>{" "}
-              <a href="mailto:hubqap@gmail.com" className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
-                hubqap@gmail.com
-              </a>
+              <strong>Canal de atendimento / LGPD (Art. 41):</strong> utilize a{" "}
+              <button
+                type="button"
+                onClick={openFeedbackModal}
+                className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200 font-medium"
+              >
+                Central de Reportes
+              </button>{" "}
+              para enviar solicitações, dúvidas ou pedidos de exclusão.
             </p>
           </section>
 
@@ -140,10 +146,14 @@ const PrivacyPolicy = () => {
             </h2>
             <p>
               Você pode, a qualquer momento: confirmar a existência de tratamento, acessar, corrigir ou solicitar a
-              eliminação de mensagens enviadas pela Central de Reportes pelo e-mail{" "}
-              <a href="mailto:hubqap@gmail.com" className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
-                hubqap@gmail.com
-              </a>
+              eliminação de mensagens enviadas pela{" "}
+              <button
+                type="button"
+                onClick={openFeedbackModal}
+                className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200 font-medium"
+              >
+                Central de Reportes
+              </button>
               , bem como revogar consentimentos ou apagar diretamente todos os dados gravados no seu navegador pelos
               botões abaixo:
             </p>
