@@ -103,9 +103,6 @@ Em telas maiores, o painel se adapta automaticamente para visualização lado a 
 - **Redação Policial — Habilidade Gemini (`/redacao-policial`)**
   - Guia passo a passo para instalação única da Skill no **Google Gemini** e uso em qualquer conversa através da menção `@redacaopolicial`, com botão de cópia rápida.
 
-- **Contatos de Rádio Operadores (`RadioContactsModal`)**
-  - Modal com busca visual separada por **Batalhões de Área** e **Unidades Especializadas**, com atalhos diretos para WhatsApp.
-
 - **Central de Reportes e Painel Administrativo (`/admin`)**
   - Canal de feedback integrado para envio de sugestões e reporte de erros.
   - Área administrativa protegida para gerenciamento de avisos (`AnnouncementPopup`) e customização de links.
