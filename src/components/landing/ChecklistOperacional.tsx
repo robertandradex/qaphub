@@ -198,6 +198,7 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
       {/* Copy All */}
       <div className="px-4 pt-4 pb-3">
         <button
+          type="button"
           id="checklist-copy-all-btn"
           onClick={onCopyAll}
           className={`
@@ -209,10 +210,10 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
           `}
         >
           {copyAllDone
-            ? <><Check className="w-4 h-4" /> Copiado com sucesso!</>
-            : <><Copy className="w-4 h-4" /> Copiar Todos os Procedimentos</>}
+            ? <><Check className="w-4 h-4" aria-hidden="true" /> Copiado com sucesso!</>
+            : <><Copy className="w-4 h-4" aria-hidden="true" /> Copiar Todos os Procedimentos</>}
         </button>
-        <p className="text-[10px] text-slate-600 text-center mt-1.5 font-mono">
+        <p className="text-[10px] text-slate-400 text-center mt-1.5 font-mono">
           Copia todos no formato padrão (pendente)
         </p>
       </div>
@@ -229,6 +230,7 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
 
           return (
             <button
+              type="button"
               key={proc.id}
               id={`checklist-card-${proc.id}`}
               onClick={() => onSelect(proc)}
@@ -250,16 +252,17 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
                 `}>
                   <ProcIcon
                     size={22}
-                    className={`${hasProgress ? c.text : 'text-slate-500 group-hover:text-slate-400'} transition-colors`}
+                    aria-hidden="true"
+                    className={`${hasProgress ? c.text : 'text-slate-400 group-hover:text-slate-300'} transition-colors`}
                   />
                 </div>
                 {isComplete && (
-                  <span className="absolute -top-1.5 -right-1.5 text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1 py-0.5 rounded-full leading-none">
+                  <span aria-label="Concluído" className="absolute -top-1.5 -right-1.5 text-[9px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1 py-0.5 rounded-full leading-none">
                     ✓
                   </span>
                 )}
                 {uses > 1 && !isComplete && (
-                  <span className="absolute -top-1.5 -right-1.5 text-[9px] text-slate-500 font-mono bg-slate-800 border border-white/10 px-1 py-0.5 rounded-full leading-none">
+                  <span aria-label={`${uses} acessos`} className="absolute -top-1.5 -right-1.5 text-[9px] text-slate-300 font-mono bg-slate-800 border border-white/10 px-1 py-0.5 rounded-full leading-none">
                     {uses}×
                   </span>
                 )}
@@ -283,7 +286,7 @@ const ProcedureGrid: React.FC<ProcedureGridProps> = ({
                       style={{ width: `${percent * 100}%` }}
                     />
                   </div>
-                  <span className="text-[9px] text-slate-500 mt-0.5 block font-mono">
+                  <span className="text-[9px] text-slate-400 mt-0.5 block font-mono">
                     {done}/{totalValid} concluídos
                   </span>
                 </div>
@@ -366,6 +369,7 @@ const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
     >
       {/* Check button */}
       <button
+        type="button"
         id={`item-check-${item.id}`}
         onClick={onCheck}
         disabled={isNA}
@@ -377,17 +381,17 @@ const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
             ? 'bg-emerald-500/20 text-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.15)]'
             : isNA
             ? 'opacity-20 cursor-not-allowed bg-white/5'
-            : 'bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-slate-500'}
+            : 'bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-slate-400'}
         `}
       >
-        {isDone ? '✅' : <span className="text-slate-500 text-sm">☐</span>}
+        {isDone ? '✅' : <span className="text-slate-400 text-sm" aria-hidden="true">☐</span>}
       </button>
 
       {/* Text */}
       <span
         className={`
           flex-1 text-[13px] leading-snug transition-all duration-200
-          ${isNA ? 'line-through text-slate-600' : isDone ? 'text-slate-400' : 'text-slate-200'}
+          ${isNA ? 'line-through text-slate-400' : isDone ? 'text-slate-300' : 'text-slate-100'}
         `}
       >
         {parseBold(item.text)}
@@ -395,6 +399,7 @@ const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
 
       {/* N/A button */}
       <button
+        type="button"
         id={`item-na-${item.id}`}
         onClick={onNA}
         disabled={isDone}
@@ -406,10 +411,10 @@ const ItemRow: React.FC<ItemRowProps> = ({ item, state, onCheck, onNA }) => {
             ? 'bg-red-500/20 text-red-400 shadow-[0_0_8px_rgba(248,113,113,0.15)]'
             : isDone
             ? 'opacity-20 cursor-not-allowed bg-white/5'
-            : 'bg-white/5 hover:bg-red-500/10 hover:text-red-400 text-slate-600'}
+            : 'bg-white/5 hover:bg-red-500/10 hover:text-red-400 text-slate-400'}
         `}
       >
-        {isNA ? '❌' : <X className="w-3.5 h-3.5" />}
+        {isNA ? '❌' : <X className="w-3.5 h-3.5" aria-hidden="true" />}
       </button>
     </div>
   );
@@ -446,18 +451,18 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
       {/* Progress section */}
       <div className="px-4 py-3 border-b border-white/5 flex-shrink-0">
         {/* Icon + progress label */}
-        <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-2">
           <div className={`flex items-center justify-center w-8 h-8 rounded-lg ${c.iconBg} border ${c.border}`}>
-            <ProcIcon size={16} className={c.text} />
+            <ProcIcon size={16} className={c.text} aria-hidden="true" />
           </div>
           <div className="flex-1 flex items-center justify-between">
-            <span className="text-[10px] text-slate-500 font-mono uppercase tracking-widest">Progresso</span>
-            <span className={`text-[11px] font-mono font-semibold ${isComplete ? 'text-emerald-400' : 'text-slate-400'}`}>
+            <span className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">Progresso</span>
+            <span className={`text-[11px] font-mono font-semibold ${isComplete ? 'text-emerald-400' : 'text-slate-300'}`}>
               {isComplete
                 ? '✅ Concluído!'
                 : `${doneCount} / ${totalValid === 0 ? '–' : totalValid}`}
               {naCount > 0 && !isComplete &&
-                <span className="text-slate-600 ml-1">({naCount} N/A)</span>}
+                <span className="text-slate-400 ml-1">({naCount} N/A)</span>}
             </span>
           </div>
         </div>
@@ -488,6 +493,7 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
       {/* Footer */}
       <div className="px-4 py-4 border-t border-white/5 flex gap-3 flex-shrink-0">
         <button
+          type="button"
           id="checklist-clear-btn"
           onClick={onClear}
           className="
@@ -498,10 +504,11 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
             flex-1 justify-center active:scale-[0.97]
           "
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           Limpar
         </button>
         <button
+          type="button"
           id="checklist-copy-proc-btn"
           onClick={onCopy}
           className={`
@@ -514,8 +521,8 @@ const ProcedureView: React.FC<ProcedureViewProps> = ({
           `}
         >
           {copyDone
-            ? <><Check className="w-3.5 h-3.5" /> Copiado!</>
-            : <><Copy className="w-3.5 h-3.5" /> Copiar Procedimento</>}
+            ? <><Check className="w-3.5 h-3.5" aria-hidden="true" /> Copiado!</>
+            : <><Copy className="w-3.5 h-3.5" aria-hidden="true" /> Copiar Procedimento</>}
         </button>
       </div>
     </div>
@@ -541,11 +548,27 @@ export const ChecklistOperacional: React.FC = () => {
     initialized.current = true;
   }, []);
 
-  // Scroll lock
+  // Scroll lock & Escape key
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (selectedProcedure) {
+          setSelectedProcedure(null);
+        } else {
+          setIsOpen(false);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, selectedProcedure]);
 
   // Sorted procedures — position is based on sortScore, which only advances
   // after SORT_COOLDOWN_MS (1 hour) has elapsed since the last access.
@@ -646,6 +669,7 @@ export const ChecklistOperacional: React.FC = () => {
     <>
       {/* ── Trigger Button ─────────────────────────────────────────────────── */}
       <button
+        type="button"
         id="checklist-operacional-trigger"
         onClick={() => setIsOpen(true)}
         className="
@@ -657,17 +681,17 @@ export const ChecklistOperacional: React.FC = () => {
           rounded-xl transition-all duration-300 active:scale-[0.98]
         "
       >
-        <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-500/60 to-transparent" />
+        <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-blue-500/60 to-transparent" aria-hidden="true" />
 
         <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex-shrink-0 group-hover:border-blue-500/40 transition-colors">
-          <ClipboardList className="w-5 h-5 text-blue-400" />
+          <ClipboardList className="w-5 h-5 text-blue-400" aria-hidden="true" />
         </div>
 
         <div className="flex flex-col items-start gap-0.5 flex-1 min-w-0">
           <span className="font-bold text-sm text-slate-100 tracking-widest group-hover:text-white transition-colors uppercase">
             Procedimentos Operacionais
           </span>
-          <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400">
+          <span className="text-[10px] text-slate-400 font-mono leading-tight group-hover:text-slate-300">
             Checklists interativos · {procedimentos.length} ocorrências
           </span>
         </div>
@@ -682,6 +706,9 @@ export const ChecklistOperacional: React.FC = () => {
       {/* ── Modal ──────────────────────────────────────────────────────────── */}
       {isOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checklist-modal-title"
           className="fixed inset-0 z-[60] flex flex-col"
           style={{ background: 'rgba(5, 5, 5, 0.97)', backdropFilter: 'blur(12px)' }}
         >
@@ -693,12 +720,13 @@ export const ChecklistOperacional: React.FC = () => {
             {selectedProcedure
               ? (
                 <button
+                  type="button"
                   id="checklist-back-btn"
                   onClick={() => setSelectedProcedure(null)}
                   aria-label="Voltar"
                   className="flex items-center justify-center w-9 h-9 rounded-xl hover:bg-white/8 transition-colors active:scale-90"
                 >
-                  <ArrowLeft className="w-5 h-5 text-slate-400" />
+                  <ArrowLeft className="w-5 h-5 text-slate-300" aria-hidden="true" />
                 </button>
               )
               : <div className="w-9 h-9 flex-shrink-0" />
@@ -707,26 +735,27 @@ export const ChecklistOperacional: React.FC = () => {
             <div className="flex-1 min-w-0">
               {selectedProcedure ? (
                 <>
-                  <p className="text-[9px] text-slate-600 font-mono uppercase tracking-widest">Procedimento Operacional</p>
-                  <h2 className="text-sm font-bold text-white uppercase leading-tight truncate">
+                  <p className="text-[9px] text-slate-400 font-mono uppercase tracking-widest">Procedimento Operacional</p>
+                  <h2 id="checklist-modal-title" className="text-sm font-bold text-white uppercase leading-tight truncate">
                     {selectedProcedure.title}
                   </h2>
                 </>
               ) : (
                 <>
-                  <p className="text-[9px] text-slate-600 font-mono uppercase tracking-widest">QAP Hub</p>
-                  <h2 className="text-sm font-bold text-white uppercase">Procedimentos Operacionais</h2>
+                  <p className="text-[9px] text-slate-400 font-mono uppercase tracking-widest">QAP Hub</p>
+                  <h2 id="checklist-modal-title" className="text-sm font-bold text-white uppercase">Procedimentos Operacionais</h2>
                 </>
               )}
             </div>
 
             <button
+              type="button"
               id="checklist-close-btn"
               onClick={handleClose}
               aria-label="Fechar"
               className="flex items-center justify-center w-9 h-9 rounded-xl hover:bg-white/8 transition-colors active:scale-90"
             >
-              <X className="w-5 h-5 text-slate-400" />
+              <X className="w-5 h-5 text-slate-300" aria-hidden="true" />
             </button>
           </div>
 

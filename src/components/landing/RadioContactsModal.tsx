@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { ReactNode } from "react";
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+// ─── Contatos das Unidades ───────────────────────────────────────────────────
 
 interface Contact {
   name: string;
@@ -161,7 +161,7 @@ export const RadioContactsTriggerButton = ({ onClick }: { onClick?: () => void }
     <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors">
       Contatos RO
     </span>
-    <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400">
+    <span className="text-[10px] text-slate-400 font-mono leading-tight group-hover:text-slate-300">
       Telefones e WhatsApp das Unidades
     </span>
   </button>
@@ -215,6 +215,17 @@ export const RadioContactsModal = () => (
           </div>
         </div>
       </ScrollArea>
+
+      {/* Nota informativa */}
+      <div className="px-4 py-2.5 border-t border-white/[0.08] bg-white/[0.02] text-center">
+        <p className="text-[10px] text-slate-400 leading-snug">
+          Canais funcionais de atendimento das unidades. Para solicitar atualização ou remoção, contate{" "}
+          <a href="mailto:hubqap@gmail.com" className="text-cyan-300 underline underline-offset-2">
+            hubqap@gmail.com
+          </a>
+          .
+        </p>
+      </div>
     </DialogContent>
   </Dialog>
 );

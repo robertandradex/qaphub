@@ -9,6 +9,7 @@ import { NewsFeed } from "@/components/landing/NewsFeed";
 
 import { AnnouncementPopup } from "@/components/AnnouncementPopup";
 import { FeedbackModal } from "@/components/landing/FeedbackModal";
+import { hasLocalAnalyticsConsent } from "@/lib/consent";
 
 const Index = () => {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -18,6 +19,8 @@ const Index = () => {
   };
 
   const handleLinkClick = (linkName: string) => {
+    if (!hasLocalAnalyticsConsent()) return;
+
     try {
       const currentData = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
       currentData[linkName] = (currentData[linkName] || 0) + 1;
@@ -36,14 +39,14 @@ const Index = () => {
 
       <Navigation />
 
-      <main className="relative pt-24 px-4 pb-12 max-w-xl lg:max-w-5xl mx-auto w-full flex flex-col gap-6">
+      <main id="conteudo-principal" className="relative pt-24 px-4 pb-12 max-w-xl lg:max-w-5xl mx-auto w-full flex flex-col gap-6">
 
         <div className="flex flex-col items-center mb-4">
-          <div className="h-1 w-12 bg-cyan-500/50 rounded-full mb-4"></div>
+          <div className="h-1 w-12 bg-cyan-500/50 rounded-full mb-4" aria-hidden="true"></div>
           <h1 className="text-2xl font-bold text-white tracking-widest uppercase glow-text">
             Painel Tático
           </h1>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-500/60 font-mono mt-1">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-400 font-mono mt-1">
             Sistema Integrado v2.0
           </p>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Radio } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CONSENT_UPDATED_EVENT, hasExternalNewsConsent } from "@/lib/consent";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -56,19 +57,45 @@ const formatTimeAgo = (pubDate: string) =>
 export const NewsFeed = () => {
   const [items, setItems] = useState<FeedItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [allowed, setAllowed] = useState<boolean>(() => hasExternalNewsConsent());
 
   useEffect(() => {
+    const syncConsent = () => {
+      const nextAllowed = hasExternalNewsConsent();
+      setAllowed(nextAllowed);
+      if (!nextAllowed) {
+        setItems([]);
+        setLoaded(false);
+      }
+    };
+
+    window.addEventListener(CONSENT_UPDATED_EVENT, syncConsent);
+    window.addEventListener("storage", syncConsent);
+    return () => {
+      window.removeEventListener(CONSENT_UPDATED_EVENT, syncConsent);
+      window.removeEventListener("storage", syncConsent);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!allowed) return;
+
+    let cancelled = false;
+
     const fetchFeed = async (url: string): Promise<FeedItem[]> => {
       try {
         const res = await fetch(url);
         const data = await res.json();
         if (data.status === "ok" && data.items?.length) return data.items;
-      } catch { }
+      } catch {
+        // Falha silenciosa na consulta RSS opcional
+      }
       return [];
     };
 
     fetchFeed(RSS_TACTICAL)
       .then((feedItems) => {
+        if (cancelled) return;
         const relevant = feedItems.filter((item) => !isBlockedItem(item));
 
         // Ordenação cronológica decrescente (mais recentes primeiro)
@@ -78,20 +105,26 @@ export const NewsFeed = () => {
 
         setItems(relevant.slice(0, 10));
       })
-      .catch(() => { })
-      .finally(() => setLoaded(true));
-  }, []);
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
 
-  if (!loaded || items.length === 0) return null;
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed]);
+
+  if (!allowed || !loaded || items.length === 0) return null;
 
   return (
-    <section className="w-full animate-fade-in">
+    <section className="w-full animate-fade-in" aria-label="Notícias QAP News">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4 px-2">
-        <Radio className="w-3.5 h-3.5 text-cyan-500" />
-        <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">
+        <Radio className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+        <h2 className="text-xs font-bold text-slate-300 uppercase tracking-widest">
           QAP NEWS
-        </h3>
+        </h2>
       </div>
 
       <div className="flex flex-col">
@@ -103,10 +136,10 @@ export const NewsFeed = () => {
             rel="noopener noreferrer"
             className="block border-b border-neutral-800 pb-3 mb-3 hover:opacity-80 transition-opacity"
           >
-            <div className="text-xs text-neutral-500 uppercase font-semibold mb-1">
+            <div className="text-xs text-neutral-400 uppercase font-semibold mb-1">
               {item.author || "Portal"} • {formatTimeAgo(item.pubDate)}
             </div>
-            <h3 className="text-sm md:text-base text-neutral-200 font-bold leading-snug">
+            <h3 className="text-sm md:text-base text-neutral-100 font-bold leading-snug">
               {item.title}
             </h3>
           </a>

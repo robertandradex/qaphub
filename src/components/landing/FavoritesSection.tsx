@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Star } from 'lucide-react';
 import { operationalLinks, administrativeLinks, trafficLinks, SiteLink } from "@/config/links";
+import { CONSENT_UPDATED_EVENT, hasLocalAnalyticsConsent } from "@/lib/consent";
 
 const getLinkUrl = (link: SiteLink) => {
   if (typeof window === 'undefined' || !navigator) return link.url;
@@ -26,6 +27,11 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
 
   useEffect(() => {
     const updateFavorites = () => {
+      if (!hasLocalAnalyticsConsent()) {
+        setTopLinks([]);
+        return;
+      }
+
       let customOperacional = operationalLinks;
       let customAdmin = administrativeLinks;
       let customTraffic = trafficLinks;
@@ -63,18 +69,22 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
 
     updateFavorites();
     window.addEventListener('storage', updateFavorites);
-    return () => window.removeEventListener('storage', updateFavorites);
+    window.addEventListener(CONSENT_UPDATED_EVENT, updateFavorites);
+    return () => {
+      window.removeEventListener('storage', updateFavorites);
+      window.removeEventListener(CONSENT_UPDATED_EVENT, updateFavorites);
+    };
   }, []);
 
   if (topLinks.length === 0) return null;
 
   return (
-    <section className="w-full animate-fade-in mb-2">
+    <section className="w-full animate-fade-in mb-2" aria-label="Links mais acessados">
       <div className="flex items-center gap-2 mb-4 px-2">
-        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" aria-hidden="true" />
+        <h2 className="text-xs font-bold text-slate-300 uppercase tracking-widest">
           Frequentes
-        </h3>
+        </h2>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -86,7 +96,7 @@ export const FavoritesSection = ({ onLinkClick }: FavoritesSectionProps) => {
               <span className="font-bold text-xs text-cyan-100 mb-1 block w-full">
                 {link.name}
               </span>
-              <span className="text-[10px] text-slate-500 font-mono line-clamp-2 w-full">
+              <span className="text-[10px] text-slate-400 font-mono line-clamp-2 w-full">
                 {link.description}
               </span>
             </>

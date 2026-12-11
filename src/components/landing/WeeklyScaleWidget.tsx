@@ -35,38 +35,43 @@ export const WeeklyScaleWidget = () => {
   if (!hasConfig) return null;
 
   return (
-    <section className="w-full animate-fade-in mb-2">
+    <section className="w-full animate-fade-in mb-2" aria-label="Previsão dos próximos 7 dias">
       <div className="flex items-center gap-2 mb-3 px-2">
-        <CalendarDays className="w-3 h-3 text-cyan-500/70" />
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <CalendarDays className="w-3 h-3 text-cyan-400" aria-hidden="true" />
+        <h2 className="text-xs font-bold text-slate-300 uppercase tracking-widest">
           Próximos 7 dias
-        </h3>
+        </h2>
       </div>
 
       <div className="grid grid-cols-7 gap-1.5">
         {days.map(({ date, status }) => {
           const today = isToday(date);
           const style = status !== null ? statusColors[status] : neutralStyle;
+          const dayLabel = format(date, "d 'de' MMMM", { locale: ptBR });
 
           return (
             <div
               key={date.toISOString()}
+              aria-label={`${today ? 'Hoje, ' : ''}${dayLabel} — ${style.label}`}
               className={`
                 flex flex-col items-center justify-center py-2.5 rounded-xl border transition-all
                 ${style.bg} ${style.border}
                 ${today ? 'ring-2 ring-cyan-500/60 scale-105' : ''}
               `}
             >
-              <span className={`text-[9px] uppercase font-bold tracking-wider ${today ? 'text-cyan-400' : 'text-slate-500'}`}>
+              <span className={`text-[9px] uppercase font-bold tracking-wider ${today ? 'text-cyan-400' : 'text-slate-400'}`}>
                 {today ? 'HOJE' : format(date, 'EEE', { locale: ptBR }).toUpperCase().slice(0, 3)}
               </span>
-              <span className={`text-sm font-bold ${today ? 'text-white' : 'text-slate-300'}`}>
+              <span className={`text-sm font-bold ${today ? 'text-white' : 'text-slate-200'}`}>
                 {format(date, 'd')}
               </span>
               {status !== null && (
-                <div className={`w-1.5 h-1.5 rounded-full mt-1 ${
-                  status === 1 ? 'bg-rose-500' : status === 0 ? 'bg-emerald-500' : 'bg-amber-500'
-                }`} />
+                <div
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full mt-1 ${
+                    status === 1 ? 'bg-rose-500' : status === 0 ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
               )}
             </div>
           );

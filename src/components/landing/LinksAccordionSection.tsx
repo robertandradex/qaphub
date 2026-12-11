@@ -6,6 +6,7 @@ import { operationalLinks, administrativeLinks, trafficLinks, certidoesLinks, Si
 import { ChevronDown } from "lucide-react";
 import { RadioContactsModal } from "@/components/landing/RadioContactsModal";
 import { ChecklistOperacional } from "@/components/landing/ChecklistOperacional";
+import { hasLocalAnalyticsConsent } from "@/lib/consent";
 
 interface LinksAccordionSectionProps {
   openAccordion: string | null;
@@ -13,10 +14,13 @@ interface LinksAccordionSectionProps {
 }
 
 const trackClick = (linkName: string) => {
+  if (!hasLocalAnalyticsConsent()) return;
+
   try {
     const currentData = JSON.parse(localStorage.getItem('axys_link_clicks') || '{}');
     currentData[linkName] = (currentData[linkName] || 0) + 1;
     localStorage.setItem('axys_link_clicks', JSON.stringify(currentData));
+    window.dispatchEvent(new Event("storage"));
   } catch (e) { console.error(e); }
 };
 
@@ -46,7 +50,7 @@ const LinkButton = ({ link, className }: { link: SiteLink; className?: string })
       <span className="font-bold text-sm text-slate-100 mb-1 tracking-wide group-hover:text-white transition-colors uppercase">
         {link.name}
       </span>
-      <span className="text-[10px] text-slate-500 font-mono leading-tight group-hover:text-slate-400 normal-case">
+      <span className="text-[10px] text-slate-400 font-mono leading-tight group-hover:text-slate-300 normal-case">
         {link.description}
       </span>
     </>
@@ -86,6 +90,7 @@ const CertidoesAccordion = ({ links }: { links: SiteLink[] }) => {
   return (
     <div className="w-full">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className={`
           w-full flex items-start justify-between gap-3
@@ -101,12 +106,13 @@ const CertidoesAccordion = ({ links }: { links: SiteLink[] }) => {
           <span className="font-bold text-xs text-slate-100 tracking-widest uppercase">
             CERTIDÕES/NADA CONSTA PARA PROMOÇÃO
           </span>
-          <span className="text-[10px] text-slate-500 font-mono leading-snug normal-case">
+          <span className="text-[10px] text-slate-400 font-mono leading-snug normal-case">
             Certidões e Nada Consta para: Aquisição de Arma de Fogo, Cursos/Agregações/Promoções na Carreira, Força Nacional/Missão de Paz da ONU, Licença Especial, Licença para Tratar de Interesse Particular, Pronasci, PTTC e Contratação por Tempo Determinado (CTD).
           </span>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-500 flex-shrink-0 mt-1 transition-transform duration-300 ${open ? "rotate-180 text-emerald-400" : ""}`}
+          aria-hidden="true"
+          className={`w-4 h-4 text-slate-400 flex-shrink-0 mt-1 transition-transform duration-300 ${open ? "rotate-180 text-emerald-400" : ""}`}
         />
       </button>
 
@@ -185,13 +191,14 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
           `}
         >
           <div className="flex items-center gap-3">
-            <div className={`w-2 h-2 rounded-full ${colorClass} shadow-[0_0_10px_currentColor]`} />
+            <div className={`w-2 h-2 rounded-full ${colorClass} shadow-[0_0_10px_currentColor]`} aria-hidden="true" />
             <span className="text-sm font-bold tracking-widest text-slate-200 group-hover:text-white">
               {title}
             </span>
           </div>
           <ChevronDown
-            className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${openAccordion === id ? 'rotate-180 text-white' : ''}`}
+            aria-hidden="true"
+            className={`w-4 h-4 text-slate-400 transition-transform duration-300 ${openAccordion === id ? 'rotate-180 text-white' : ''}`}
           />
         </Button>
       </CollapsibleTrigger>
@@ -207,10 +214,10 @@ export const LinksAccordionSection = ({ openAccordion, toggleAccordion }: LinksA
     <div key={id} className="bg-[#080808] border border-white/5 rounded-2xl flex flex-col overflow-hidden">
       {/* Category header */}
       <div className={`flex items-center gap-3 px-5 py-4 border-b border-white/5 bg-gradient-to-r from-[#0d0d0d] to-transparent`}>
-        <div className={`w-2 h-2 rounded-full ${colorClass} shadow-[0_0_10px_currentColor] flex-shrink-0`} />
-        <span className="text-xs font-bold tracking-widest text-slate-200 uppercase flex-1">
+        <div className={`w-2 h-2 rounded-full ${colorClass} shadow-[0_0_10px_currentColor] flex-shrink-0`} aria-hidden="true" />
+        <h2 className="text-xs font-bold tracking-widest text-slate-200 uppercase flex-1">
           {title}
-        </span>
+        </h2>
         <span className={`text-[9px] font-mono ${accentClass} bg-white/5 px-2 py-0.5 rounded-full`}>
           {links.length} links
         </span>

@@ -7,6 +7,10 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import QapHubIa from "./pages/QapHubIa";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfUse from "./pages/TermsOfUse";
+import CookiesPolicy from "./pages/CookiesPolicy";
+import { PrivacyConsentBanner } from "./components/PrivacyConsentBanner";
 
 const queryClient = new QueryClient();
 
@@ -21,9 +25,13 @@ const App = () => (
           <Route path="/admin" element={<Admin />} />
           <Route path="/redacao-policial" element={<QapHubIa />} />
           <Route path="/qaphub-ia" element={<QapHubIa />} />
+          <Route path="/privacidade" element={<PrivacyPolicy />} />
+          <Route path="/termos" element={<TermsOfUse />} />
+          <Route path="/cookies" element={<CookiesPolicy />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <PrivacyConsentBanner />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

@@ -24,6 +24,7 @@ type ConfigTab = 'rapida' | 'personalizar';
 // Shift logic now imported from useShiftStatus
 
 const weekDayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const weekDayFullNames = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const weekDayShort = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 export const ShiftCalendarSection = () => {
@@ -35,29 +36,36 @@ export const ShiftCalendarSection = () => {
 
   // Load from localStorage
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setConfig({ ...defaultConfig, ...parsed });
+    const loadFromStorage = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setConfig({ ...defaultConfig, ...parsed });
+        } else {
+          setConfig(defaultConfig);
+        }
+      } catch (e) {
+        console.error('Failed to load shift config:', e);
       }
-    } catch (e) {
-      console.error('Failed to load shift config:', e);
-    }
+    };
+
+    loadFromStorage();
+    window.addEventListener('storage', loadFromStorage);
+    return () => window.removeEventListener('storage', loadFromStorage);
   }, []);
 
-  // Save to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      window.dispatchEvent(new Event("storage"));
-    } catch (e) {
-      console.error('Failed to save shift config:', e);
-    }
-  }, [config]);
-
   const updateConfig = (updates: Partial<ShiftConfig>) => {
-    setConfig(prev => ({ ...prev, ...updates }));
+    setConfig(prev => {
+      const next = { ...prev, ...updates };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        window.dispatchEvent(new Event("storage"));
+      } catch (e) {
+        console.error('Failed to save shift config:', e);
+      }
+      return next;
+    });
   };
 
   // Calendar days for current month
@@ -126,13 +134,14 @@ export const ShiftCalendarSection = () => {
           `}
         >
           <div className="flex items-center gap-3">
-            <Calendar className="w-4 h-4 text-cyan-500/70" />
-            <span className="text-sm font-bold tracking-widest text-slate-300 group-hover:text-white">
+            <Calendar className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+            <span className="text-sm font-bold tracking-widest text-slate-200 group-hover:text-white">
               MINHA ESCALA
             </span>
           </div>
           <ChevronDown 
-            className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${isOpen ? 'rotate-180 text-white' : ''}`} 
+            aria-hidden="true"
+            className={`w-4 h-4 text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-white' : ''}`} 
           />
         </Button>
       </CollapsibleTrigger>
@@ -142,16 +151,19 @@ export const ShiftCalendarSection = () => {
           
           {/* Config Toggle */}
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+            <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
               {hasConfig ? (config.useCustomCycle ? 'Ciclo Personalizado' : config.preset?.toUpperCase()) : 'Configurar Escala'}
             </span>
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               onClick={() => setShowConfig(!showConfig)}
-              className="h-7 px-2 text-slate-400 hover:text-white"
+              aria-label="Configurar escala"
+              aria-expanded={showConfig}
+              className="h-7 px-2 text-slate-300 hover:text-white"
             >
-              <Settings className="w-3.5 h-3.5" />
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
           </div>
 
@@ -160,8 +172,11 @@ export const ShiftCalendarSection = () => {
             <div className="space-y-4 p-3 bg-[#080808] rounded-xl border border-white/5">
               
               {/* Tabs */}
-              <div className="flex gap-2">
+              <div className="flex gap-2" role="tablist" aria-label="Modo de configuração de escala">
                 <Button
+                  type="button"
+                  role="tab"
+                  aria-selected={configTab === 'rapida'}
                   variant="ghost"
                   size="sm"
                   onClick={() => setConfigTab('rapida')}
@@ -174,6 +189,9 @@ export const ShiftCalendarSection = () => {
                   Rápida
                 </Button>
                 <Button
+                  type="button"
+                  role="tab"
+                  aria-selected={configTab === 'personalizar'}
                   variant="ghost"
                   size="sm"
                   onClick={() => setConfigTab('personalizar')}
@@ -193,9 +211,11 @@ export const ShiftCalendarSection = () => {
                   <div className="grid grid-cols-5 gap-1.5">
                     {presets.map((preset) => (
                       <Button
+                        type="button"
                         key={preset.id}
                         variant="ghost"
                         size="sm"
+                        aria-pressed={config.preset === preset.id && !config.useCustomCycle}
                         onClick={() => handlePresetSelect(preset.id)}
                         className={`
                           h-9 text-[11px] font-bold tracking-wide px-1
@@ -214,10 +234,11 @@ export const ShiftCalendarSection = () => {
                   {/* Start Date - only for cycle presets */}
                   {config.preset && config.preset !== 'adm' && (
                     <div className="space-y-2">
-                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                      <label htmlFor="shift-start-date" className="block text-[10px] uppercase tracking-widest text-slate-400 font-mono">
                         Primeiro dia de Trabalho
-                      </span>
+                      </label>
                       <input
+                        id="shift-start-date"
                         type="date"
                         value={config.startDate}
                         onChange={(e) => updateConfig({ startDate: e.target.value })}
@@ -232,12 +253,12 @@ export const ShiftCalendarSection = () => {
               {configTab === 'personalizar' && (
                 <div className="space-y-3">
                   <div className="space-y-2">
-                    <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                    <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
                       Construir Ciclo
                     </span>
                     
                     {config.customCycle.length === 0 && (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-400">
                         Adicione passos para criar seu ciclo personalizado.
                       </p>
                     )}
@@ -250,12 +271,14 @@ export const ShiftCalendarSection = () => {
                             type="number"
                             min={1}
                             max={30}
+                            aria-label={`Quantidade de dias do passo ${index + 1}`}
                             value={step.days}
                             onChange={(e) => updateCycleStep(index, { days: parseInt(e.target.value) || 1 })}
                             className="w-12 h-8 px-2 bg-[#0a0a0a] border border-white/10 rounded text-center text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
                           />
-                          <span className="text-[10px] text-slate-500">dia(s) de</span>
+                          <span className="text-[10px] text-slate-400">dia(s) de</span>
                           <select
+                            aria-label={`Tipo do passo ${index + 1}`}
                             value={step.status}
                             onChange={(e) => updateCycleStep(index, { status: parseInt(e.target.value) as ShiftStatus })}
                             className="flex-1 h-8 px-2 bg-[#0a0a0a] border border-white/10 rounded text-sm text-slate-200 focus:outline-none focus:border-cyan-500/50"
@@ -265,24 +288,27 @@ export const ShiftCalendarSection = () => {
                             <option value={2}>🟡 Sobreaviso</option>
                           </select>
                           <Button
+                            type="button"
                             variant="ghost"
                             size="sm"
+                            aria-label={`Remover passo ${index + 1}`}
                             onClick={() => removeCycleStep(index)}
                             className="h-8 w-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </Button>
                         </div>
                       ))}
                     </div>
 
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       onClick={addCycleStep}
-                      className="w-full h-9 text-xs text-slate-400 hover:text-white border border-dashed border-white/10 hover:border-white/30"
+                      className="w-full h-9 text-xs text-slate-300 hover:text-white border border-dashed border-white/15 hover:border-white/30"
                     >
-                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      <Plus className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
                       Adicionar Passo
                     </Button>
                   </div>
@@ -290,10 +316,11 @@ export const ShiftCalendarSection = () => {
                   {/* Start Date for custom cycle */}
                   {config.customCycle.length > 0 && (
                     <div className="space-y-2">
-                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                      <label htmlFor="custom-cycle-start-date" className="block text-[10px] uppercase tracking-widest text-slate-400 font-mono">
                         Data Inicial do Ciclo
-                      </span>
+                      </label>
                       <input
+                        id="custom-cycle-start-date"
                         type="date"
                         value={config.startDate}
                         onChange={(e) => updateConfig({ startDate: e.target.value })}
@@ -308,14 +335,15 @@ export const ShiftCalendarSection = () => {
               {(config.preset && config.preset !== 'adm') || (config.useCustomCycle && config.customCycle.length > 0) ? (
                 <div className="space-y-2 pt-2 border-t border-white/5">
                   <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 cursor-pointer">
+                    <label htmlFor="folgao-toggle" className="flex items-center gap-2 cursor-pointer">
                       <input
+                        id="folgao-toggle"
                         type="checkbox"
                         checked={config.hasFolgao}
                         onChange={(e) => updateConfig({ hasFolgao: e.target.checked })}
                         className="w-4 h-4 rounded bg-[#111] border-white/20 text-cyan-500 focus:ring-cyan-500/30"
                       />
-                      <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
+                      <span className="text-[10px] uppercase tracking-widest text-slate-300 font-mono">
                         Tem Folga Extra (Folgão)?
                       </span>
                     </label>
@@ -323,8 +351,9 @@ export const ShiftCalendarSection = () => {
                   
                   {config.hasFolgao && (
                     <div className="flex items-center gap-2 pl-6">
-                      <span className="text-[10px] text-slate-500">A cada</span>
+                      <label htmlFor="folgao-interval" className="text-[10px] text-slate-400">A cada</label>
                       <input
+                        id="folgao-interval"
                         type="number"
                         min={1}
                         max={30}
@@ -332,7 +361,7 @@ export const ShiftCalendarSection = () => {
                         onChange={(e) => updateConfig({ folgaoInterval: parseInt(e.target.value) || 3 })}
                         className="w-14 h-8 px-2 bg-[#111] border border-white/10 rounded text-center text-sm text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
                       />
-                      <span className="text-[10px] text-slate-500">plantões</span>
+                      <span className="text-[10px] text-slate-400">plantões</span>
                     </div>
                   )}
                 </div>
@@ -340,22 +369,25 @@ export const ShiftCalendarSection = () => {
 
               {/* Fixed Off Days - Always visible */}
               <div className="space-y-2 pt-2 border-t border-white/5">
-                <span className="text-[10px] uppercase tracking-widest text-slate-500 font-mono">
+                <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono">
                   Folgas Fixas (Ignora Ciclo)
                 </span>
                 <div className="flex gap-1.5">
                   {weekDayLabels.map((label, index) => (
                     <Button
+                      type="button"
                       key={index}
                       variant="ghost"
                       size="sm"
+                      aria-pressed={config.fixedOffDays.includes(index)}
+                      aria-label={`Folga fixa aos ${weekDayFullNames[index]}`}
                       onClick={() => toggleFixedOffDay(index)}
                       className={`
                         flex-1 h-9 text-[10px] font-bold px-0
                         border transition-all
                         ${config.fixedOffDays.includes(index)
                           ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' 
-                          : 'bg-[#111] border-white/5 text-slate-500 hover:text-white hover:border-white/20'
+                          : 'bg-[#111] border-white/5 text-slate-400 hover:text-white hover:border-white/20'
                         }
                       `}
                     >
@@ -373,10 +405,12 @@ export const ShiftCalendarSection = () => {
               {/* Month Navigation */}
               <div className="flex items-center justify-between">
                 <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
+                  aria-label="Mês anterior"
                   onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-white"
+                  className="h-8 w-8 p-0 text-slate-300 hover:text-white"
                 >
                   ‹
                 </Button>
@@ -384,10 +418,12 @@ export const ShiftCalendarSection = () => {
                   {format(currentMonth, 'MMMM yyyy', { locale: ptBR })}
                 </span>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
+                  aria-label="Próximo mês"
                   onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-white"
+                  className="h-8 w-8 p-0 text-slate-300 hover:text-white"
                 >
                   ›
                 </Button>
@@ -397,7 +433,7 @@ export const ShiftCalendarSection = () => {
               <div className="grid grid-cols-7 gap-1">
                 {weekDayShort.map((day, i) => (
                   <div key={i} className="h-6 flex items-center justify-center">
-                    <span className="text-[10px] text-slate-600 font-mono">{day}</span>
+                    <span className="text-[10px] text-slate-400 font-mono" aria-label={weekDayFullNames[i]}>{day}</span>
                   </div>
                 ))}
               </div>
@@ -415,7 +451,7 @@ export const ShiftCalendarSection = () => {
                   const isToday = isSameDay(day, new Date());
                   
                   // Neutral style for dates before startDate
-                  const neutralStyle = 'bg-transparent text-slate-600';
+                  const neutralStyle = 'bg-transparent text-slate-400';
                   
                   const statusStyles: Record<ShiftStatus, string> = {
                     0: 'bg-emerald-600/20 text-emerald-400', // Folga
@@ -442,16 +478,16 @@ export const ShiftCalendarSection = () => {
               {/* Legend */}
               <div className="flex items-center justify-center gap-4 pt-2">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-600" />
-                  <span className="text-[10px] text-slate-500">Plantão</span>
+                  <div className="w-2.5 h-2.5 rounded-full bg-rose-600" aria-hidden="true" />
+                  <span className="text-[10px] text-slate-400">Plantão</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <span className="text-[10px] text-slate-500">Sobreaviso</span>
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true" />
+                  <span className="text-[10px] text-slate-400">Sobreaviso</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                  <span className="text-[10px] text-slate-500">Folga</span>
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                  <span className="text-[10px] text-slate-400">Folga</span>
                 </div>
               </div>
             </div>
@@ -460,8 +496,8 @@ export const ShiftCalendarSection = () => {
           {/* No config message */}
           {!hasConfig && !showConfig && (
             <div className="text-center py-4">
-              <p className="text-xs text-slate-500">
-                Clique em <Settings className="w-3 h-3 inline mx-1" /> para configurar sua escala.
+              <p className="text-xs text-slate-400">
+                Clique em <Settings className="w-3 h-3 inline mx-1" aria-hidden="true" /> para configurar sua escala.
               </p>
             </div>
           )}
