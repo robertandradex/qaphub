@@ -29,6 +29,53 @@ Profissionais da segurança pública lidam diariamente com dezenas de sistemas d
 
 O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escura (*dark tactical UI*), responsiva e pensada para uso com uma mão no celular em serviço — mas com painel em formato **Bento Box** no desktop.
 
+## Capturas de Tela
+
+<div align="center">
+  <img src="./docs/screenshots/01-painel-tatico-desktop.png" alt="Painel Tático Desktop (Bento Box, Próximos 7 Dias e Frequentes)" width="820" />
+  <br />
+  <sub><strong>Visão Desktop (Bento Box):</strong> Previsão de escala dos próximos 7 dias, acessos frequentes e categorias lado a lado.</sub>
+</div>
+
+<br />
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/02-escala-calendario.png" alt="Calendário de Escalas" width="240" />
+        <br />
+        <sub><strong>Calendário de Escalas</strong><br />Presets (12x36, 24x72, ADM), Folgão e ciclos customizados</sub>
+      </td>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/03-checklist-grid.png" alt="Checklists Operacionais" width="240" />
+        <br />
+        <sub><strong>Checklists Operacionais</strong><br />17 ocorrências com progresso e cooldown de 1h</sub>
+      </td>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/04-checklist-procedimento.png" alt="Checklist Interativo" width="240" />
+        <br />
+        <sub><strong>Checklist Interativo</strong><br />Marcação feito / N/A e cópia formatada</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/05-redacao-policial.png" alt="Redação Policial — Habilidade Gemini" width="240" />
+        <br />
+        <sub><strong>Redação Policial (Skill Gemini)</strong><br />Guia em 3 passos e comando <code>@redacaopolicial</code></sub>
+      </td>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/06-contatos-ro.png" alt="Contatos Rádio Operadores" width="240" />
+        <br />
+        <sub><strong>Contatos Rádio Operadores</strong><br />Atalhos diretos de WhatsApp por unidade</sub>
+      </td>
+      <td align="center" valign="middle" width="33%">
+        <sub><strong>Mobile-First Dark UI</strong><br />Interface pensada para consulta rápida em serviço com uma mão.</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
 ## Principais Funcionalidades
 
 - **Painel de Links por Categoria (`Operacional`, `Administrativo`, `Trânsito`)**
@@ -72,6 +119,8 @@ O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escur
 
 ```text
 qaphub/
+├── docs/
+│   └── screenshots/            # Capturas de tela das funcionalidades (README)
 ├── public/                     # Assets estáticos, manifest PWA e imagem de preview
 ├── src/
 │   ├── components/
