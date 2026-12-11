@@ -1,7 +1,8 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "qaphub",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.2.0",
+  "description": "Painel tático web de acesso rápido a sistemas operacionais, checklists de ocorrências e gestão de escalas",
   "type": "module",
   "scripts": {
     "dev": "vite",

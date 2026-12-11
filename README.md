@@ -1,73 +1,151 @@
-# Welcome to your Lovable project
+<div align="center">
+  <img src="./public/preview-qaphub.png" alt="QAP Hub — Painel Tático" width="680" />
 
-## Project info
+  <h1>QAP Hub — Painel Tático</h1>
 
-**URL**: https://lovable.dev/projects/8334be3b-eb93-4bf2-96e1-140aa420ac20
+  <p>
+    Central operacional mobile-first para acesso rápido a sistemas, checklists interativos de ocorrências, gestão de escalas de serviço e apoio à redação técnica com IA.
+  </p>
 
-## How can I edit this code?
+  <p>
+    <a href="https://qaphub.vercel.app" target="_blank" rel="noopener noreferrer"><strong>Acessar Aplicação em Produção</strong></a>
+  </p>
 
-There are several ways of editing your application.
+  <p>
+    <img src="https://img.shields.io/badge/React-18-20232A?style=flat&logo=react&logoColor=61DAFB" alt="React 18" />
+    <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Deploy-Vercel-000000?style=flat&logo=vercel&logoColor=white" alt="Vercel" />
+    <img src="https://img.shields.io/badge/License-MIT-emerald.svg" alt="MIT License" />
+  </p>
+</div>
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/8334be3b-eb93-4bf2-96e1-140aa420ac20) and start prompting.
+## Sobre o Projeto
 
-Changes made via Lovable will be committed automatically to this repo.
+Profissionais da segurança pública lidam diariamente com dezenas de sistemas dispersos (consultas, boletins, processos judiciais, portais administrativos e trânsito), além da necessidade de conferir protocolos operacionais sob pressão durante o atendimento de ocorrências.
 
-**Use your preferred IDE**
+O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escura (*dark tactical UI*), responsiva e pensada para uso com uma mão no celular em serviço — mas com painel em formato **Bento Box** no desktop.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Principais Funcionalidades
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Painel de Links por Categoria (`Operacional`, `Administrativo`, `Trânsito`)**
+  - Detecção automática de plataforma (`Android`, `iOS` e `Web`) para direcionar diretamente ao app nativo ou portal web correspondente.
+  - Seção **Frequentes** gerada automaticamente a partir dos acessos locais (`localStorage`).
+  - Layout adaptativo: **Acordeão** no mobile/tablet e **Bento Box** no desktop.
+  - Sub-acordeão dedicado para **Certidões / Nada Consta** dentro da aba administrativa.
 
-Follow these steps:
+- **Checklists de Procedimentos Operacionais (`ChecklistOperacional`)**
+  - **17 tipos de ocorrências** mapeadas com itens interativos (*feito*, *pendente* e *N/A*), observações táticas e barra de progresso em tempo real.
+  - Cópia rápida de um procedimento específico ou de todos os protocolos formatados para WhatsApp e relatórios.
+  - Ordenação automática dos cards pelos mais usados com **cooldown de 1 hora**, evitando que os cards mudem de posição durante uma ocorrência em andamento.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Gestão de Escala de Serviço (`ShiftCalendarSection` & `WeeklyScaleWidget`)**
+  - Presets prontos (`12x36`, `12x60`, `24x72`, `8x40`, `ADM`) e construtor de **ciclos customizados**.
+  - Suporte à regra de **Folgão** (folga extra periódica a cada *N* plantões) e **folgas fixas** por dia da semana.
+  - Widget no topo da página exibindo a previsão dos **próximos 7 dias** (Plantão, Folga ou Sobreaviso).
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- **Redação Policial — Habilidade Gemini (`/redacao-policial`)**
+  - Guia passo a passo para instalação única da Skill no **Google Gemini** e uso em qualquer conversa através da menção `@redacaopolicial`, com botão de cópia rápida.
 
-# Step 3: Install the necessary dependencies.
-npm i
+- **Contatos de Rádio Operadores (`RadioContactsModal`)**
+  - Modal com busca visual separada por **Batalhões de Área** e **Unidades Especializadas**, com atalhos diretos para WhatsApp.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+- **QAP News (`NewsFeed`)**
+  - Feed de notícias operacionais via RSS com filtro automático de termos irrelevantes e ordenação cronológica decrescente.
+
+- **Central de Reportes e Painel Administrativo (`/admin`)**
+  - Canal de feedback integrado para envio de sugestões e reporte de erros.
+  - Área administrativa protegida para gerenciamento de avisos (`AnnouncementPopup`) e customização de links.
+
+## Tecnologias Utilizadas
+
+- **Core:** React 18, TypeScript, Vite
+- **Estilização & UI:** Tailwind CSS, shadcn/ui, Radix UI, Lucide React
+- **Roteamento & Estado:** React Router DOM, TanStack Query, `localStorage` para persistência local
+- **Datas & Utilitários:** `date-fns` (localidade `pt-BR`), `clsx`, `tailwind-merge`
+- **Hospedagem:** Vercel (SPA routing via `vercel.json`)
+
+## Estrutura do Projeto
+
+```text
+qaphub/
+├── public/                     # Assets estáticos, manifest PWA e imagem de preview
+├── src/
+│   ├── components/
+│   │   ├── AnnouncementPopup.tsx
+│   │   ├── landing/            # Módulos principais do Painel Tático
+│   │   │   ├── ChecklistOperacional.tsx
+│   │   │   ├── FavoritesSection.tsx
+│   │   │   ├── FeedbackModal.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── LinksAccordionSection.tsx
+│   │   │   ├── Navigation.tsx
+│   │   │   ├── NewsFeed.tsx
+│   │   │   ├── RadioContactsModal.tsx
+│   │   │   ├── ShiftCalendarSection.tsx
+│   │   │   └── WeeklyScaleWidget.tsx
+│   │   └── ui/                 # Componentes base (shadcn/ui + Radix)
+│   ├── config/
+│   │   └── links.ts            # Catálogo tipado de links (Operacional, Admin, Trânsito)
+│   ├── data/
+│   │   └── procedimentos.ts    # Base estruturada dos 17 checklists operacionais
+│   ├── hooks/
+│   │   ├── use-mobile.tsx
+│   │   ├── use-toast.ts
+│   │   └── useShiftStatus.ts   # Motor de cálculo de escalas, ciclos e folgão
+│   ├── lib/
+│   │   └── utils.ts
+│   ├── pages/
+│   │   ├── Admin.tsx           # Painel administrativo (/admin)
+│   │   ├── Index.tsx           # Página principal (Painel Tático)
+│   │   ├── NotFound.tsx
+│   │   └── QapHubIa.tsx        # Guia da Skill Redação Policial (/redacao-policial)
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── CHANGELOG.md
+├── LICENSE
+├── package.json
+└── vercel.json
+```
+
+## Como Executar Localmente
+
+Pré-requisitos: **Node.js 18+** e **npm**.
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/robertandradex/qaphub.git
+
+# 2. Acesse a pasta do projeto
+cd qaphub
+
+# 3. Instale as dependências
+npm install
+
+# 4. Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Outros scripts disponíveis:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build    # Gera o build de produção em dist/
+npm run preview  # Pré-visualiza o build de produção localmente
+npm run lint     # Executa o ESLint no projeto
+```
 
-**Use GitHub Codespaces**
+## Deploy
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+O deploy é feito automaticamente na **Vercel** a cada push na branch `main`. O arquivo [`vercel.json`](./vercel.json) configura o rewrite de todas as rotas para `/index.html`, garantindo o funcionamento direto de rotas internas da SPA como `/redacao-policial` e `/admin`.
 
-## What technologies are used for this project?
+## Licença
 
-This project is built with:
+Distribuído sob a licença **MIT**. Veja o arquivo [`LICENSE`](./LICENSE) para mais detalhes.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+---
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/8334be3b-eb93-4bf2-96e1-140aa420ac20) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Desenvolvido por **Robert Andrade** • [github.com/robertandradex](https://github.com/robertandradex)
