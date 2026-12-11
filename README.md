@@ -31,22 +31,30 @@ O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escur
 
 ## Capturas de Tela
 
-<div align="center">
-  <img src="./docs/screenshots/01-painel-tatico-desktop.png" alt="Painel Tático Desktop (Bento Box, Próximos 7 Dias e Frequentes)" width="820" />
-  <br />
-  <sub><strong>Visão Desktop (Bento Box):</strong> Previsão de escala dos próximos 7 dias, acessos frequentes e categorias lado a lado.</sub>
-</div>
+### Experiência Mobile (Smartphone)
 
-<br />
+O projeto foi desenhado prioritariamente para uso com uma mão no celular durante o serviço operacional:
 
 <div align="center">
   <table>
     <tr>
       <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/06-painel-mobile-home.png" alt="Painel Tático — Tela Inicial Mobile" width="240" />
+        <br />
+        <sub><strong>Painel Tático (Tela Inicial)</strong><br />Previsão de 7 dias, acessos frequentes e menu tático</sub>
+      </td>
+      <td align="center" valign="top" width="33%">
+        <img src="./docs/screenshots/07-operacional-mobile.png" alt="Aba Operacional no Smartphone" width="240" />
+        <br />
+        <sub><strong>Acesso Rápido (Operacional)</strong><br />Atalhos por categoria com detecção Android/iOS/Web</sub>
+      </td>
+      <td align="center" valign="top" width="33%">
         <img src="./docs/screenshots/02-escala-calendario.png" alt="Calendário de Escalas" width="240" />
         <br />
         <sub><strong>Calendário de Escalas</strong><br />Presets (12x36, 24x72, ADM), Folgão e ciclos customizados</sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top" width="33%">
         <img src="./docs/screenshots/03-checklist-grid.png" alt="Checklists Operacionais" width="240" />
         <br />
@@ -57,23 +65,21 @@ O **QAP Hub** resolve esse problema reunindo tudo em uma interface única, escur
         <br />
         <sub><strong>Checklist Interativo</strong><br />Marcação feito / N/A e cópia formatada</sub>
       </td>
-    </tr>
-    <tr>
       <td align="center" valign="top" width="33%">
         <img src="./docs/screenshots/05-redacao-policial.png" alt="Redação Policial — Habilidade Gemini" width="240" />
         <br />
         <sub><strong>Redação Policial (Skill Gemini)</strong><br />Guia em 3 passos e comando <code>@redacaopolicial</code></sub>
       </td>
-      <td align="center" valign="top" width="33%">
-        <img src="./docs/screenshots/06-contatos-ro.png" alt="Contatos Rádio Operadores" width="240" />
-        <br />
-        <sub><strong>Contatos Rádio Operadores</strong><br />Atalhos diretos de WhatsApp por unidade</sub>
-      </td>
-      <td align="center" valign="middle" width="33%">
-        <sub><strong>Mobile-First Dark UI</strong><br />Interface pensada para consulta rápida em serviço com uma mão.</sub>
-      </td>
     </tr>
   </table>
+</div>
+
+### Visão Desktop (Bento Box)
+
+Em telas maiores, o painel se adapta automaticamente para visualização lado a lado:
+
+<div align="center">
+  <img src="./docs/screenshots/01-painel-tatico-desktop.png" alt="Painel Tático Desktop (Bento Box, Próximos 7 Dias e Frequentes)" width="780" />
 </div>
 
 ## Principais Funcionalidades
